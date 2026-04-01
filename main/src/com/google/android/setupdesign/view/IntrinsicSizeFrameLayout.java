@@ -121,11 +121,17 @@ public class IntrinsicSizeFrameLayout extends FrameLayout {
       LOG.atInfo("CardViewIntrinsicPartnerConfig(" + intrinsicWidth + ", " + intrinsicHeight + ")");
     }
 
-    if (PartnerConfigHelper.shouldApplyModalDialog(context)) {
+    updateModalDimensions();
+  }
+
+  private void updateModalDimensions() {
+    if (PartnerConfigHelper.shouldApplyModalDialog(getContext())) {
       if (VERSION.SDK_INT >= VERSION_CODES.R) {
         WindowManager windowManager = getContext().getSystemService(WindowManager.class);
-        WindowMetrics windowMetrics = windowManager.getCurrentWindowMetrics();
-        windowVisibleDisplayRect.set(windowMetrics.getBounds());
+        if (windowManager != null) {
+          WindowMetrics windowMetrics = windowManager.getCurrentWindowMetrics();
+          windowVisibleDisplayRect.set(windowMetrics.getBounds());
+        }
       } else {
         // Get the window's visible display frame.
         getWindowVisibleDisplayFrame(windowVisibleDisplayRect);
@@ -265,6 +271,7 @@ public class IntrinsicSizeFrameLayout extends FrameLayout {
             ? applyEdgeToEdge(insets)
             : insets;
     lastInsets = insets;
+    updateModalDimensions();
     return super.onApplyWindowInsets(insets);
   }
 
