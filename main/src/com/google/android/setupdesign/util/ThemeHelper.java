@@ -207,6 +207,16 @@ public final class ThemeHelper {
     return PartnerConfigHelper.isGlifExpressiveEnabled(context);
   }
 
+  /** Returns {@code true} if this {@code context} should use desktop layout. */
+  public static boolean shouldApplyDesktopLayout(@NonNull Context context) {
+    return PartnerConfigHelper.isSuwUseDesktopLayoutEnabled(context);
+  }
+
+  /** Returns {@code true} if this {@code context} should apply modal dialog. */
+  public static boolean shouldApplyModalDialog(@NonNull Context context) {
+    return PartnerConfigHelper.shouldApplyModalDialog(context);
+  }
+
   /**
    * Returns a theme resource id if the {@link com.google.android.setupdesign.GlifLayout} should
    * apply dynamic color.

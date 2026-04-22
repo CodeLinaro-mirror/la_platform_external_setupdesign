@@ -16,10 +16,8 @@
 
 package com.google.android.setupdesign;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
-import android.os.Build.VERSION_CODES;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.RecyclerView.Adapter;
 import androidx.recyclerview.widget.RecyclerView.OnScrollListener;
@@ -65,7 +63,6 @@ public class GlifRecyclerLayout extends GlifLayout {
     init(attrs, 0);
   }
 
-  @TargetApi(VERSION_CODES.HONEYCOMB)
   public GlifRecyclerLayout(Context context, AttributeSet attrs, int defStyleAttr) {
     super(context, attrs, defStyleAttr);
     init(attrs, defStyleAttr);

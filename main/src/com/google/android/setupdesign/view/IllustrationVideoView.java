@@ -16,7 +16,6 @@
 
 package com.google.android.setupdesign.view;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.SurfaceTexture;
@@ -27,7 +26,6 @@ import android.media.MediaPlayer.OnInfoListener;
 import android.media.MediaPlayer.OnPreparedListener;
 import android.media.MediaPlayer.OnSeekCompleteListener;
 import android.net.Uri;
-import android.os.Build.VERSION_CODES;
 import android.util.AttributeSet;
 import android.util.Log;
 import android.view.Surface;
@@ -53,7 +51,6 @@ import java.io.IOException;
  * track and reduce the size of your video asset: avconv -i [input file] -vcodec h264 -crf 20 -an
  * [output_file]
  */
-@TargetApi(VERSION_CODES.ICE_CREAM_SANDWICH)
 public class IllustrationVideoView extends TextureView
     implements Animatable,
         SurfaceTextureListener,

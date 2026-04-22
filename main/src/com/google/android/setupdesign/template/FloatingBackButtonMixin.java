@@ -31,11 +31,12 @@ import android.widget.FrameLayout;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import com.google.android.setupcompat.internal.TemplateLayout;
+import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupcompat.template.Mixin;
 import com.google.android.setupdesign.R;
 import com.google.android.setupdesign.util.HeaderAreaStyler;
-import com.google.android.setupdesign.util.PartnerStyleHelper;
 import com.google.android.setupdesign.util.ItemStyler;
+import com.google.android.setupdesign.util.PartnerStyleHelper;
 
 /** A {@link Mixin} for controlling back button on the template layout. */
 public class FloatingBackButtonMixin implements Mixin {
@@ -109,6 +110,10 @@ public class FloatingBackButtonMixin implements Mixin {
 
   /** Tries to apply the partner customization to the back button. */
   public void tryApplyPartnerCustomizationStyle() {
+    if (PartnerConfigHelper.isSuwUseDesktopLayoutEnabled(templateLayout.getContext())) {
+      // Do not apply the partner customization to the back button in desktop mode.
+      return;
+    }
     if (PartnerStyleHelper.shouldApplyPartnerResource(templateLayout)
         && getContainerView() != null) {
       HeaderAreaStyler.applyPartnerCustomizationBackButtonStyle(getContainerView());
@@ -154,6 +159,9 @@ public class FloatingBackButtonMixin implements Mixin {
 
   @VisibleForTesting
   void inflateButton(ViewStub viewStub) {
+    if (PartnerConfigHelper.isSuwUseDesktopLayoutEnabled(templateLayout.getContext())) {
+      viewStub.setLayoutResource(R.layout.sud_back_button_desktop);
+    }
     LayoutInflater inflater = LayoutInflater.from(templateLayout.getContext());
 
     viewStub.setLayoutInflater(inflater);

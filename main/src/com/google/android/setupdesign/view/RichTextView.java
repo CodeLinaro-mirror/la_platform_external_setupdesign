@@ -216,15 +216,13 @@ public class RichTextView extends AppCompatTextView implements OnLinkClickListen
   protected void drawableStateChanged() {
     super.drawableStateChanged();
 
-    if (VERSION.SDK_INT >= VERSION_CODES.JELLY_BEAN_MR1) {
-      // b/26765507 causes drawableStart and drawableEnd to not get the right state on M. As a
-      // workaround, set the state on those drawables directly.
-      final int[] state = getDrawableState();
-      for (Drawable drawable : getCompoundDrawablesRelative()) {
-        if (drawable != null) {
-          if (drawable.setState(state)) {
-            invalidateDrawable(drawable);
-          }
+    // b/26765507 causes drawableStart and drawableEnd to not get the right state on M. As a
+    // workaround, set the state on those drawables directly.
+    final int[] state = getDrawableState();
+    for (Drawable drawable : getCompoundDrawablesRelative()) {
+      if (drawable != null) {
+        if (drawable.setState(state)) {
+          invalidateDrawable(drawable);
         }
       }
     }

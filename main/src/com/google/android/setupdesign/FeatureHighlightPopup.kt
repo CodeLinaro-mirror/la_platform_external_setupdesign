@@ -36,7 +36,15 @@ class FeatureHighlightPopup(
     // Create the view for Tooltip overlay.
     val toolTipView = ToolTipOverlayView(context)
     toolTipView.anchorView = anchor
-    toolTipView.onDismissRequested = { popUpWindow?.dismiss() }
+    toolTipView.onDismissRequested = {
+      if (anchor.isAttachedToWindow) {
+        popUpWindow?.dismiss()
+      } else {
+        // If anchor is detached, the user didn't see the tooltip.
+        // We swallow the callback so the client doesn't mark it as "read".
+        dismissWithoutCallback()
+      }
+    }
     primaryText?.let { toolTipView.setPrimaryText(it) }
     secondaryText?.let { toolTipView.setSecondaryText(it) }
     primaryButtonText?.let { toolTipView.setPrimaryButtonText(it) }

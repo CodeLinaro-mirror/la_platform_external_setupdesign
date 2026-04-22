@@ -37,8 +37,6 @@ import android.view.WindowInsets;
  *       represents parent/child relationship and must be immediate child.
  *   <li>If fitsSystemWindows is true, then this will offset the sticking position by the height of
  *       the system decorations at the top of the screen.
- *   <li>For versions before Honeycomb, this will behave like a regular ScrollView.
- * </ol>
  *
  * @see StickyHeaderListView
  */
@@ -75,10 +73,7 @@ public class StickyHeaderScrollView extends BottomScrollView {
   }
 
   private void updateStickyHeaderPosition() {
-    // Note: for pre-Honeycomb the header will not be moved, so this ScrollView essentially
-    // behaves like a normal BottomScrollView.
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.HONEYCOMB) {
-      if (sticky != null) {
+    if (sticky != null) {
         // The view to draw when sticking to the top
         final View drawTarget = stickyContainer != null ? stickyContainer : sticky;
         // The offset to draw the view at when sticky
@@ -90,7 +85,6 @@ public class StickyHeaderScrollView extends BottomScrollView {
           drawTarget.setTranslationY(getScrollY() - drawOffset);
         } else {
           drawTarget.setTranslationY(0);
-        }
       }
     }
   }

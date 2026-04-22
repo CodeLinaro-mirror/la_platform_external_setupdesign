@@ -11,6 +11,8 @@
         android:id="@+id/tool_tip_container"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:focusable="false"
         android:paddingTop="@dimen/sud_setup_tooltip_padding_top"
         android:paddingBottom="@dimen/sud_setup_tooltip_padding_bottom"
         android:minHeight="@dimen/sud_setup_tooltip_min_height"

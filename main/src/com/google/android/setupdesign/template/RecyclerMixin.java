@@ -20,8 +20,6 @@ import android.content.Context;
 import android.content.res.Resources.Theme;
 import android.content.res.TypedArray;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
-import android.os.Build.VERSION_CODES;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.RecyclerView.Adapter;
@@ -294,11 +292,7 @@ public class RecyclerMixin implements Mixin {
   }
 
   private void updateDivider() {
-    boolean shouldUpdate = true;
-    if (Build.VERSION.SDK_INT >= VERSION_CODES.KITKAT) {
-      shouldUpdate = templateLayout.isLayoutDirectionResolved();
-    }
-    if (shouldUpdate) {
+    if (templateLayout.isLayoutDirectionResolved()) {
       if (defaultDivider == null) {
         defaultDivider = dividerDecoration.getDivider();
       }

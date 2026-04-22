@@ -289,8 +289,11 @@ public final class HeaderAreaStyler {
     Context context = iconImage.getContext();
     int reducedIconHeight = 0;
     int gravity = PartnerStyleHelper.getLayoutGravity(context);
-    // Skip the partner customization when isGlifExpressiveEnabled is true
-    if (gravity != 0 && !PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
+    // Skip the partner customization when isGlifExpressiveEnabled is true unless it is a
+    // desktop layout.
+    if (gravity != 0
+        && (!PartnerConfigHelper.isGlifExpressiveEnabled(context)
+            || PartnerConfigHelper.isSuwUseDesktopLayoutEnabled(context))) {
       setGravity(iconImage, gravity);
     }
 

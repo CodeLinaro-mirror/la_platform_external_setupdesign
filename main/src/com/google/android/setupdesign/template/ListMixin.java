@@ -19,8 +19,6 @@ package com.google.android.setupdesign.template;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
-import android.os.Build.VERSION_CODES;
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.HeaderViewListAdapter;
@@ -220,11 +218,7 @@ public class ListMixin implements Mixin {
     if (listView == null) {
       return;
     }
-    boolean shouldUpdate = true;
-    if (Build.VERSION.SDK_INT >= VERSION_CODES.KITKAT) {
-      shouldUpdate = templateLayout.isLayoutDirectionResolved();
-    }
-    if (shouldUpdate) {
+    if (templateLayout.isLayoutDirectionResolved()) {
       if (defaultDivider == null) {
         defaultDivider = listView.getDivider();
       }

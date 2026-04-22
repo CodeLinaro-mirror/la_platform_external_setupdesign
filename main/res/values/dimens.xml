@@ -542,4 +542,8 @@
     <dimen name="sud_setup_tooltip_button_stroke_width">1dp</dimen>
     <dimen name="sud_setup_tooltip_diagonal_padding">12dp</dimen>
 
+    <!-- Glif desktop button -->
+    <dimen name="sud_glif_desktop_button_min_width">100dp</dimen>
+    <dimen name="sud_glif_desktop_button_min_height">48dp</dimen>
+
 </resources>

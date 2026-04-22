@@ -171,8 +171,6 @@ public class StickyHeaderListView extends ListView {
     final int numberOfHeaders = sticky != null ? 1 : 0;
     event.setItemCount(event.getItemCount() - numberOfHeaders);
     event.setFromIndex(Math.max(event.getFromIndex() - numberOfHeaders, 0));
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.ICE_CREAM_SANDWICH) {
-      event.setToIndex(Math.max(event.getToIndex() - numberOfHeaders, 0));
-    }
+    event.setToIndex(Math.max(event.getToIndex() - numberOfHeaders, 0));
   }
 }

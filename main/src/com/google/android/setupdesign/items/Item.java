@@ -20,9 +20,7 @@ import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.util.AttributeSet;
-import android.util.Log;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup.LayoutParams;
@@ -31,6 +29,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.ColorInt;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupdesign.R;
 import com.google.android.setupdesign.span.LinkSpan;
@@ -289,9 +288,7 @@ public class Item extends AbstractItem implements LinkSpan.OnLinkClickListener {
     }
 
     view.setContentDescription(getContentDescription());
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-      view.setStateDescription(stateDescription);
-    }
+    ViewCompat.setStateDescription(view, stateDescription);
 
     final View iconContainer = view.findViewById(R.id.sud_items_icon_container);
     final Drawable icon = getIcon();

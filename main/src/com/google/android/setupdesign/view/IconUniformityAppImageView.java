@@ -87,12 +87,6 @@ public class IconUniformityAppImageView extends ImageView
     useCircleIcon = viewData.useCircleIcon;
     float radius = getLayoutParams().height * APPS_ICON_RADIUS_MULTIPLIER;
 
-    if (Build.VERSION.SDK_INT <= 17) {
-      // clipPath is not supported on hardware accelerated canvas so won't take effect unless we
-      // manually set to software.
-      setLayerType(LAYER_TYPE_SOFTWARE, /* paint= */ null);
-    }
-
     setLegacyTransformationMatrix(
         viewData.icon.getMinimumWidth(),
         viewData.icon.getMinimumHeight(),

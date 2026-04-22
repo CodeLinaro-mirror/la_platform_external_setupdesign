@@ -18,16 +18,12 @@ package com.google.android.setupdesign.items;
 
 import android.content.Context;
 import android.content.res.TypedArray;
-import android.os.Build.VERSION;
-import android.os.Build.VERSION_CODES;
 import androidx.appcompat.widget.SwitchCompat;
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.CompoundButton;
-import androidx.annotation.RequiresApi;
-import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupdesign.R;
-import com.google.android.setupdesign.util.ThemeHelper;
 
 /**
  * An item that is displayed with a switch, with methods to manipulate and listen to the checked
@@ -56,6 +52,13 @@ public class SwitchItem extends Item implements CompoundButton.OnCheckedChangeLi
     super();
   }
 
+  public SwitchItem(Context context) {
+    super();
+    if (PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
+      setLayoutResource(R.layout.sud_items_switch_expressive);
+    }
+  }
+
   /**
    * Creates a switch item. This constructor is used for inflation from XML.
    *
@@ -64,6 +67,9 @@ public class SwitchItem extends Item implements CompoundButton.OnCheckedChangeLi
    */
   public SwitchItem(Context context, AttributeSet attrs) {
     super(context, attrs);
+    if (PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
+      setLayoutResource(R.layout.sud_items_switch_expressive);
+    }
     final TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.SudSwitchItem);
     checked = a.getBoolean(R.styleable.SudSwitchItem_android_checked, false);
     a.recycle();
@@ -99,10 +105,6 @@ public class SwitchItem extends Item implements CompoundButton.OnCheckedChangeLi
     checked = !checked;
     final SwitchCompat switchView = (SwitchCompat) view.findViewById(R.id.sud_items_switch);
     switchView.setChecked(checked);
-    if (ThemeHelper.shouldApplyGlifExpressiveStyle(view.getContext())
-        && VERSION.SDK_INT >= VERSION_CODES.LOLLIPOP) {
-      updateThumbIconDrawable(switchView);
-    }
   }
 
   @Override
@@ -112,10 +114,15 @@ public class SwitchItem extends Item implements CompoundButton.OnCheckedChangeLi
     switchView.setOnCheckedChangeListener(null);
     switchView.setChecked(checked);
 
-    if (ThemeHelper.shouldApplyGlifExpressiveStyle(view.getContext())
-        && VERSION.SDK_INT >= VERSION_CODES.LOLLIPOP) {
-      updateThumbIconDrawable(switchView);
+    // The android:textOn and android:textOff properties can be null for certain Switch
+    // configurations, which leads to a crash during binding.
+    if (switchView.getTextOn() == null) {
+      switchView.setTextOn("");
     }
+    if (switchView.getTextOff() == null) {
+      switchView.setTextOff("");
+    }
+
     switchView.setOnCheckedChangeListener(this);
     switchView.setEnabled(isEnabled());
   }
@@ -131,20 +138,8 @@ public class SwitchItem extends Item implements CompoundButton.OnCheckedChangeLi
   @Override
   public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
     checked = isChecked;
-    if (ThemeHelper.shouldApplyGlifExpressiveStyle(buttonView.getContext())
-        && VERSION.SDK_INT >= VERSION_CODES.LOLLIPOP) {
-      updateThumbIconDrawable(buttonView);
-    }
     if (listener != null) {
       listener.onCheckedChange(this, isChecked);
-    }
-  }
-
-  @RequiresApi(VERSION_CODES.LOLLIPOP)
-  private void updateThumbIconDrawable(View view) {
-    if (view instanceof MaterialSwitch materialSwitch) {
-      materialSwitch.setThumbIconDrawable(
-          view.getContext().getDrawable(R.drawable.sud_ic_switch_selector_expressive));
     }
   }
 }

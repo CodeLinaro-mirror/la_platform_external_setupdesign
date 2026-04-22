@@ -16,10 +16,8 @@
 
 package com.google.android.setupdesign.util;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.res.TypedArray;
-import android.os.Build.VERSION_CODES;
 import android.view.View;
 import android.view.ViewGroup;
 import androidx.annotation.Nullable;
@@ -39,7 +37,6 @@ public final class LayoutStyler {
    *
    * @param view A view would be applied partner layout padding style
    */
-  @TargetApi(VERSION_CODES.JELLY_BEAN_MR1)
   public static void applyPartnerCustomizationLayoutPaddingStyle(@Nullable View view) {
     if (view == null) {
       return;
@@ -90,7 +87,6 @@ public final class LayoutStyler {
    * @param view A view would be applied extra padding style based on the layout margin of partner
    *     config.
    */
-  @TargetApi(VERSION_CODES.JELLY_BEAN_MR1)
   public static void applyPartnerCustomizationExtraPaddingStyle(@Nullable View view) {
     if (view == null) {
       return;

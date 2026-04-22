@@ -17,7 +17,6 @@
 package com.google.android.setupdesign;
 
 import android.annotation.SuppressLint;
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
@@ -25,8 +24,6 @@ import android.graphics.Shader.TileMode;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
-import android.os.Build.VERSION;
-import android.os.Build.VERSION_CODES;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.util.AttributeSet;
@@ -72,7 +69,6 @@ public class SetupWizardLayout extends TemplateLayout {
     init(attrs, R.attr.sudLayoutTheme);
   }
 
-  @TargetApi(VERSION_CODES.HONEYCOMB)
   public SetupWizardLayout(Context context, AttributeSet attrs, int defStyleAttr) {
     super(context, attrs, defStyleAttr);
     init(attrs, defStyleAttr);
@@ -351,15 +347,11 @@ public class SetupWizardLayout extends TemplateLayout {
         ((BitmapDrawable) asset).setGravity(Gravity.TOP | Gravity.LEFT);
       }
       final LayerDrawable layers = new LayerDrawable(new Drawable[] {horizontalTile, asset});
-      if (VERSION.SDK_INT >= VERSION_CODES.KITKAT) {
-        layers.setAutoMirrored(true);
-      }
+      layers.setAutoMirrored(true);
       return layers;
     } else {
       // If it is a "phone" (not sw600dp), simply return the illustration
-      if (VERSION.SDK_INT >= VERSION_CODES.KITKAT) {
-        asset.setAutoMirrored(true);
-      }
+      asset.setAutoMirrored(true);
       return asset;
     }
   }

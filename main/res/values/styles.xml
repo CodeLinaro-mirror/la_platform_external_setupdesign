@@ -1781,6 +1781,7 @@
     <style name="SudItemTitle.SectionHeader" parent="SudItemTitle">
         <item name="android:textSize">14sp</item>
         <item name="android:fontFamily">@string/sudFontSecondaryMedium</item>
+        <item name="android:accessibilityHeading" tools:targetApi="p">true</item>
     </style>
 
     <style name="SudExpressiveItemTitle.SectionHeader" parent="SudItemTitle">
@@ -1791,6 +1792,7 @@
         <item name="android:fontFamily">google-sans-flex</item>
         <item name="fontVariationSettings">\'CRSV\' 0, \'FILL\' 0, \'GRAD\' 0, \'HEXP\' 0, \'ROND\' 100, \'opsz\' 16, \'slnt\' 0, \'wdth\' 100, \'wght\' 500</item>
         <item name="android:fontVariationSettings" tools:targetApi="28">\'CRSV\' 0, \'FILL\' 0, \'GRAD\' 0, \'HEXP\' 0, \'ROND\' 100, \'opsz\' 16, \'slnt\' 0, \'wdth\' 100, \'wght\' 500</item>
+        <item name="android:accessibilityHeading" tools:targetApi="p">true</item>
     </style>
 
     <style name="SudSwitchStyle">
@@ -2016,7 +2018,7 @@
     <!-- Style for the BottomSheet Behavior/View -->
     <style name="SudWidget.BottomSheet.Modal.Rounded" parent="Widget.Material3.BottomSheet.Modal">
         <item name="shapeAppearance">@style/SudShapeAppearance.BottomSheet.Rounded</item>
-        <item name="backgroundTint">?attr/colorSurfaceContainer</item>
+        <item name="backgroundTint">@color/sud_color_surface_container</item>
     </style>
 
     <!-- Shape Appearance for the rounded corners -->

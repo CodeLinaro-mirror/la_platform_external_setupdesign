@@ -22,7 +22,6 @@ import android.content.res.ColorStateList;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
-import android.os.Build;
 import android.util.AttributeSet;
 import android.widget.Button;
 import androidx.annotation.NonNull;
@@ -51,16 +50,14 @@ public class NavigationBarButton extends Button {
 
     // Unfortunately, drawableStart and drawableEnd set through XML does not call the setter,
     // so manually getting it and wrapping it in the compat drawable.
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-      Drawable[] drawables = getCompoundDrawablesRelative();
-      for (int i = 0; i < drawables.length; i++) {
-        if (drawables[i] != null) {
-          drawables[i] = TintedDrawable.wrap(drawables[i]);
-        }
+    Drawable[] drawables = getCompoundDrawablesRelative();
+    for (int i = 0; i < drawables.length; i++) {
+      if (drawables[i] != null) {
+        drawables[i] = TintedDrawable.wrap(drawables[i]);
       }
-      setCompoundDrawablesRelativeWithIntrinsicBounds(
-          drawables[0], drawables[1], drawables[2], drawables[3]);
     }
+    setCompoundDrawablesRelativeWithIntrinsicBounds(
+        drawables[0], drawables[1], drawables[2], drawables[3]);
   }
 
   @Override
@@ -125,11 +122,9 @@ public class NavigationBarButton extends Button {
     drawables[1] = compoundDrawables[1]; // top
     drawables[2] = compoundDrawables[2]; // right
     drawables[3] = compoundDrawables[3]; // bottom
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-      Drawable[] compoundDrawablesRelative = getCompoundDrawablesRelative();
-      drawables[4] = compoundDrawablesRelative[0]; // start
-      drawables[5] = compoundDrawablesRelative[2]; // end
-    }
+    Drawable[] compoundDrawablesRelative = getCompoundDrawablesRelative();
+    drawables[4] = compoundDrawablesRelative[0]; // start
+    drawables[5] = compoundDrawablesRelative[2]; // end
     return drawables;
   }
 

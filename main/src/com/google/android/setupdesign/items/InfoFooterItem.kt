@@ -19,7 +19,13 @@ package com.google.android.setupdesign.items
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper
 import com.google.android.setupdesign.R
+import com.google.android.setupdesign.util.ItemStyler
+import com.google.android.setupdesign.util.LayoutStyler
 import com.google.android.setupdesign.view.InfoFooterView
 
 /** An item that displays an [InfoFooterView]. */
@@ -36,6 +42,13 @@ class InfoFooterItem : Item {
     if (view is InfoFooterView) {
       view.title = title
       view.icon = icon
+      if (!PartnerConfigHelper.isGlifExpressiveEnabled(view.context)) {
+        LayoutStyler.applyPartnerCustomizationLayoutPaddingStyle(view)
+      }
+      ItemStyler.applyPartnerCustomizationItemViewLayoutStyle(view)
+      ItemStyler.applyPartnerCustomizationItemViewBackgroundColor(view)
+
+      ViewCompat.setAccessibilityDelegate(view, accessibilityDelegate)
     }
   }
 
@@ -53,5 +66,18 @@ class InfoFooterItem : Item {
    */
   override fun isEnabled(): Boolean {
     return false
+  }
+
+  companion object {
+    private val accessibilityDelegate =
+      object : AccessibilityDelegateCompat() {
+        override fun onInitializeAccessibilityNodeInfo(
+          host: View,
+          info: AccessibilityNodeInfoCompat,
+        ) {
+          super.onInitializeAccessibilityNodeInfo(host, info)
+          info.isEnabled = true
+        }
+      }
   }
 }

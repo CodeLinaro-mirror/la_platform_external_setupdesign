@@ -17,8 +17,11 @@
 package com.google.android.setupdesign.view
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.PorterDuff.Mode
+import android.os.Build
+import android.os.Build.VERSION_CODES
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
@@ -32,6 +35,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
@@ -65,6 +69,12 @@ class SetupProgressBottomSheet(context: Context, private val viewModel: SetupPro
     super.onStart()
     // Start collecting updates when the dialog becomes visible
     setupViewModelObservation()
+
+    // Force the sheet to be fully expanded in landscape mode.
+    if (context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+      behavior.state = BottomSheetBehavior.STATE_EXPANDED
+      behavior.skipCollapsed = true
+    }
   }
 
   override fun onDetachedFromWindow() {
@@ -148,7 +158,11 @@ class SetupProgressBottomSheet(context: Context, private val viewModel: SetupPro
     binding?.apply {
       progressBarContainer.isVisible = isProgressBarVisible
       if (isProgressBarVisible) {
-        progressBar.progress = progressValue
+        if (Build.VERSION.SDK_INT >= VERSION_CODES.N) {
+          progressBar.setProgress(progressValue, /* animate= */ true)
+        } else {
+          progressBar.setProgressCompat(progressValue, /* animated= */ true)
+        }
         progressPercentageView.text =
           context.resources.getString(
             com.google.android.setupdesign.strings.R.string.sud_setup_progress_percentage,

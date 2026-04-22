@@ -82,6 +82,7 @@ import com.google.android.setupdesign.template.ProfileMixin;
 import com.google.android.setupdesign.template.ProgressBarMixin;
 import com.google.android.setupdesign.template.RequireScrollMixin;
 import com.google.android.setupdesign.template.ScrollViewScrollHandlingDelegate;
+import com.google.android.setupdesign.util.BackButtonRepositioner;
 import com.google.android.setupdesign.util.DescriptionStyler;
 import com.google.android.setupdesign.util.ItemStyler;
 import com.google.android.setupdesign.util.LayoutStyler;
@@ -154,7 +155,6 @@ public class GlifLayout extends PartnerCustomizationLayout {
     init(attrs, R.attr.sudLayoutTheme);
   }
 
-  @TargetApi(VERSION_CODES.HONEYCOMB)
   public GlifLayout(Context context, AttributeSet attrs, int defStyleAttr) {
     super(context, attrs, defStyleAttr);
     init(attrs, defStyleAttr);
@@ -397,19 +397,11 @@ public class GlifLayout extends PartnerCustomizationLayout {
         a.recycle();
       }
       int paddingEnd = (horizontalSpacing / 2) - layoutMarginEnd;
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-        headerView.setPaddingRelative(
-            headerView.getPaddingStart(),
-            headerView.getPaddingTop(),
-            paddingEnd,
-            headerView.getPaddingBottom());
-      } else {
-        headerView.setPadding(
-            headerView.getPaddingLeft(),
-            headerView.getPaddingTop(),
-            paddingEnd,
-            headerView.getPaddingBottom());
-      }
+      headerView.setPaddingRelative(
+          headerView.getPaddingStart(),
+          headerView.getPaddingTop(),
+          paddingEnd,
+          headerView.getPaddingBottom());
     }
     View contentView = this.findManagedViewById(R.id.sud_landscape_content_area);
     if (contentView != null) {
@@ -430,19 +422,11 @@ public class GlifLayout extends PartnerCustomizationLayout {
       if (headerView != null) {
         paddingStart = (horizontalSpacing / 2) - layoutMarginStart;
       }
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-        contentView.setPaddingRelative(
-            paddingStart,
-            contentView.getPaddingTop(),
-            contentView.getPaddingEnd(),
-            contentView.getPaddingBottom());
-      } else {
-        contentView.setPadding(
-            paddingStart,
-            contentView.getPaddingTop(),
-            contentView.getPaddingRight(),
-            contentView.getPaddingBottom());
-      }
+      contentView.setPaddingRelative(
+          paddingStart,
+          contentView.getPaddingTop(),
+          contentView.getPaddingEnd(),
+          contentView.getPaddingBottom());
     }
   }
 
@@ -770,7 +754,6 @@ public class GlifLayout extends PartnerCustomizationLayout {
     }
   }
 
-  @TargetApi(VERSION_CODES.JELLY_BEAN_MR1)
   protected void tryApplyPartnerCustomizationContentPaddingTopStyle(View view) {
     Context context = view.getContext();
     boolean partnerPaddingTopAvailable =
@@ -1046,6 +1029,9 @@ public class GlifLayout extends PartnerCustomizationLayout {
           updateBackgroundColor(!canWholeViewsScrollDown.get());
         }
         footerBarMixin.updateFooterBarVisibilityWhenImeVisible(insets);
+      }
+      if (PartnerConfigHelper.isSuwUseDesktopLayoutEnabled(getContext())) {
+        BackButtonRepositioner.repositionFloatingBackButton(this);
       }
     }
     return super.onApplyWindowInsets(insets);

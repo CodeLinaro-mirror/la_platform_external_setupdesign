@@ -21,8 +21,6 @@ import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
 import android.graphics.PorterDuff.Mode;
 import android.graphics.drawable.Drawable;
-import android.os.Build.VERSION;
-import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
 import android.util.AttributeSet;
 import android.view.Gravity;
@@ -292,11 +290,9 @@ public class ExpandableSwitchItem extends SwitchItem
           drawable.setColorFilter(tintColor.getDefaultColor(), Mode.SRC_IN);
         }
       }
-      if (VERSION.SDK_INT >= VERSION_CODES.JELLY_BEAN_MR1) {
-        for (Drawable drawable : titleView.getCompoundDrawablesRelative()) {
-          if (drawable != null) {
-            drawable.setColorFilter(tintColor.getDefaultColor(), Mode.SRC_IN);
-          }
+      for (Drawable drawable : titleView.getCompoundDrawablesRelative()) {
+        if (drawable != null) {
+          drawable.setColorFilter(tintColor.getDefaultColor(), Mode.SRC_IN);
         }
       }
     }

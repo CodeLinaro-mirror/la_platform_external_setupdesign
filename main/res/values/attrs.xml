@@ -328,6 +328,8 @@
         <attr name="sudIconTint" />
         <attr name="sudIconGravity" />
         <attr name="sudItemRecyclable" />
+        <attr name="sudTopRoundedCorner" />
+        <attr name="sudBottomRoundedCorner" />
     </declare-styleable>
 
     <declare-styleable name="SudDividerItemDecoration">

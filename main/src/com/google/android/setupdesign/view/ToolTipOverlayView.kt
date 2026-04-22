@@ -42,6 +42,7 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
   init {
     LayoutInflater.from(context).inflate(R.layout.sud_setup_tooltip_overlay, this, true)
     parentView = this.findViewById(R.id.tool_tip_container)
+    parentView.alpha = 0f
     val tooltipButton = findViewById<MaterialButton>(R.id.button_primary_tooltip)
 
     tooltipButton.setOnClickListener {
@@ -121,6 +122,7 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
         override fun onPreDraw(): Boolean {
           if (!::anchorView.isInitialized || !anchorView.isAttachedToWindow) {
             logger.w("Anchor view is not initialized or not attached to window, skipping layout")
+            onDismissRequested?.invoke()
             return true
           }
           // Force the container to be a perfect square so the drawable doesn't clip
@@ -213,6 +215,7 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
 
   private fun startEnterAnimation() {
     val blobDrawable = parentView.background as? ToolTipBlobDrawable ?: return
+    parentView.alpha = 1f
     // Set initial state
     blobDrawable.blobScale = 0f
 

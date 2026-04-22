@@ -37,7 +37,6 @@ import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.WindowMetrics;
 import android.widget.FrameLayout;
-import androidx.annotation.RequiresApi;
 import androidx.annotation.VisibleForTesting;
 import com.google.android.setupcompat.partnerconfig.PartnerConfig;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
@@ -75,7 +74,6 @@ public class IntrinsicSizeFrameLayout extends FrameLayout {
     init(context, attrs, 0);
   }
 
-  @RequiresApi(VERSION_CODES.HONEYCOMB)
   public IntrinsicSizeFrameLayout(Context context, AttributeSet attrs, int defStyleAttr) {
     super(context, attrs, defStyleAttr);
     init(context, attrs, defStyleAttr);
@@ -342,8 +340,7 @@ public class IntrinsicSizeFrameLayout extends FrameLayout {
         convertDpToPixel(
             getContext().getResources().getInteger(R.integer.modal_dialog_max_smallest_edge_dp));
 
-    int finalLargestEdge =
-        max((int) minLargestEdgePx, min(largestEdgePx, (int) maxLargestEdgePx));
+    int finalLargestEdge = max((int) minLargestEdgePx, min(largestEdgePx, (int) maxLargestEdgePx));
     int finalSmallestEdge =
         max((int) minSmallestEdgePx, min(smallestEdgePx, (int) maxSmallestEdgePx));
 

@@ -31,6 +31,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupcompat.util.FocusIndicatorDrawable;
 import com.google.android.setupdesign.R;
+import com.google.android.setupdesign.util.ThemeHelper;
 
 /**
  * Description of a button inside {@link com.google.android.setupdesign.items.ButtonBarItem}. This
@@ -175,9 +176,16 @@ public class ButtonItem extends AbstractItem implements View.OnClickListener {
     // Inflate a single button from XML, so that when using support lib, it will take advantage
     // of the injected layout inflater and give us AppCompatButton instead.
     if (PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
+      // MaterialButton requires a MaterialComponents theme (or descendant) to satisfy
+      // ThemeEnforcement. Wrap the context with a default setup theme which inherits from
+      // Theme.Material3.
+      Context wrappedContext =
+          new ContextThemeWrapper(context, ThemeHelper.getSuwDefaultTheme(context));
       return (Button)
           new MaterialButton(
-              context, null, com.google.android.setupcompat.R.attr.sucMaterialTonalButtonStyle);
+              wrappedContext,
+              null,
+              com.google.android.setupcompat.R.attr.sucMaterialTonalButtonStyle);
     } else {
       return (Button) LayoutInflater.from(context).inflate(R.layout.sud_button, null, false);
     }

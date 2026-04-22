@@ -20,6 +20,8 @@ import android.content.Context;
 import android.content.res.Resources.NotFoundException;
 import android.content.res.TypedArray;
 import android.graphics.Color;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
 import android.graphics.drawable.Drawable;
 import android.os.Build.VERSION;
 import android.os.Build.VERSION_CODES;
@@ -27,14 +29,19 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Trace;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup.LayoutParams;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import androidx.annotation.AttrRes;
 import androidx.annotation.ColorInt;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.RawRes;
 import com.airbnb.lottie.LottieAnimationView;
+import com.airbnb.lottie.LottieProperty;
+import com.airbnb.lottie.model.KeyPath;
+import com.airbnb.lottie.value.LottieValueCallback;
 import com.google.android.setupcompat.internal.TemplateLayout;
 import com.google.android.setupcompat.partnerconfig.PartnerConfig;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
@@ -97,6 +104,8 @@ public class IconMixin implements Mixin {
     templateLayout = layout;
     context = layout.getContext();
 
+    lottieView = templateLayout.findManagedViewById(R.id.sud_layout_animation_icon);
+
     ImageView iconView = getView();
     if (iconView != null) {
       LayoutParams layoutParams = iconView.getLayoutParams();
@@ -129,7 +138,7 @@ public class IconMixin implements Mixin {
 
     @ColorInt int iconTint = a.getColor(R.styleable.SudIconMixin_sudIconTint, Color.TRANSPARENT);
     if (PartnerConfigHelper.isGlifExpressiveEnabled(context)
-        && PartnerConfigHelper.isSetupWizardDynamicColorEnabled(context)
+        && !PartnerConfigHelper.isSetupWizardDynamicColorEnabled(context)
         && PartnerConfigHelper.get(context)
             .isPartnerConfigAvailable(PartnerConfig.CONFIG_ICON_COLOR)) {
       iconTint =
@@ -140,7 +149,6 @@ public class IconMixin implements Mixin {
       setIconTint(iconTint);
     }
 
-    lottieView = templateLayout.findManagedViewById(R.id.sud_layout_animation_icon);
     updateLottieView(animationIcon, /* setStaticIcon= */ true);
 
     a.recycle();
@@ -226,6 +234,12 @@ public class IconMixin implements Mixin {
             lottieView.setVisibility(View.VISIBLE);
             if (!isSetAnimatedIcon) {
               lottieView.setImageDrawable(icon);
+              if (icon != null) {
+                lottieView.setColorFilter(
+                    new PorterDuffColorFilter(
+                        getColorFromAttr(context, android.R.attr.colorPrimary),
+                        PorterDuff.Mode.SRC_IN));
+              }
             }
           }
           setIconContainerVisibility(View.VISIBLE);
@@ -259,6 +273,12 @@ public class IconMixin implements Mixin {
             lottieView.setVisibility(View.VISIBLE);
             if (!isSetAnimatedIcon) {
               lottieView.setImageResource(icon);
+              if (icon != 0) {
+                lottieView.setColorFilter(
+                    new PorterDuffColorFilter(
+                        getColorFromAttr(context, android.R.attr.colorPrimary),
+                        PorterDuff.Mode.SRC_IN));
+              }
             }
           }
           setIconContainerVisibility(View.VISIBLE);
@@ -323,11 +343,7 @@ public class IconMixin implements Mixin {
     final ImageView iconView = getView();
     if (iconView != null) {
       LayoutParams layoutParams = iconView.getLayoutParams();
-      if (VERSION.SDK_INT >= VERSION_CODES.JELLY_BEAN) {
-        maxHeight = iconView.getMaxHeight();
-      } else {
-        maxHeight = (int) iconView.getResources().getDimension(R.dimen.sud_glif_icon_max_height);
-      }
+      maxHeight = iconView.getMaxHeight();
       layoutParams.height = shouldUpscaleIcon ? maxHeight : originalHeight;
       iconView.setLayoutParams(layoutParams);
       iconView.setScaleType(shouldUpscaleIcon ? ImageView.ScaleType.FIT_CENTER : originalScaleType);
@@ -343,6 +359,15 @@ public class IconMixin implements Mixin {
     final ImageView iconView = getView();
     if (iconView != null) {
       iconView.setColorFilter(tint);
+    }
+    if (DelightHelper.shouldApplyAnimatedIcon(context)
+        && PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
+      if (lottieView != null) {
+        lottieView.addValueCallback(
+            new KeyPath("**"),
+            LottieProperty.COLOR_FILTER,
+            new LottieValueCallback<>(new PorterDuffColorFilter(tint, PorterDuff.Mode.SRC_ATOP)));
+      }
     }
   }
 
@@ -403,5 +428,14 @@ public class IconMixin implements Mixin {
     if (getContainerView() != null) {
       getContainerView().setVisibility(visibility);
     }
+  }
+
+  @ColorInt
+  private int getColorFromAttr(Context context, @AttrRes int attrRes) {
+    TypedValue typedValue = new TypedValue();
+    if (context.getTheme().resolveAttribute(attrRes, typedValue, true)) {
+      return typedValue.data;
+    }
+    return Color.TRANSPARENT;
   }
 }

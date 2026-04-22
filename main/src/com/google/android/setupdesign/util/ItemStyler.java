@@ -16,10 +16,8 @@
 
 package com.google.android.setupdesign.util;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.os.Build;
-import android.os.Build.VERSION_CODES;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -54,7 +52,6 @@ public final class ItemStyler {
    *
    * @param listItemView A view would be applied heavy theme styles
    */
-  @TargetApi(VERSION_CODES.JELLY_BEAN_MR1)
   public static void applyPartnerCustomizationItemStyle(@Nullable View listItemView) {
     if (listItemView == null) {
       return;
@@ -159,7 +156,6 @@ public final class ItemStyler {
    *
    * @param listItemView A view would be applied partner layout margin style
    */
-  @TargetApi(VERSION_CODES.JELLY_BEAN_MR1)
   public static void applyPartnerCustomizationLayoutMarginStyle(@Nullable View listItemView) {
     if (listItemView == null) {
       return;
@@ -313,19 +309,11 @@ public final class ItemStyler {
 
     if (paddingTop != listItemView.getPaddingTop()
         || paddingBottom != listItemView.getPaddingBottom()) {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-        listItemView.setPadding(
-            listItemView.getPaddingStart(),
-            (int) paddingTop,
-            listItemView.getPaddingEnd(),
-            (int) paddingBottom);
-      } else {
-        listItemView.setPadding(
-            listItemView.getPaddingLeft(),
-            (int) paddingTop,
-            listItemView.getPaddingRight(),
-            (int) paddingBottom);
-      }
+      listItemView.setPadding(
+          listItemView.getPaddingStart(),
+          (int) paddingTop,
+          listItemView.getPaddingEnd(),
+          (int) paddingBottom);
     }
 
     if (PartnerConfigHelper.get(context)

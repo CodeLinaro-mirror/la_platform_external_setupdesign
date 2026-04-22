@@ -18,6 +18,7 @@ package com.google.android.setupdesign.template
 
 import android.content.Context
 import android.graphics.PorterDuff.Mode
+import android.os.Build
 import android.util.AttributeSet
 import android.view.InflateException
 import android.view.LayoutInflater
@@ -46,6 +47,8 @@ import com.google.android.setupdesign.data.SetupProgressUiData
 import com.google.android.setupdesign.data.SetupProgressViewModel
 import com.google.android.setupdesign.view.GradientCircularProgressIndicator
 import com.google.android.setupdesign.view.SetupProgressBottomSheet
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 
 /**
@@ -69,6 +72,7 @@ class FloatingSetupProgressIndicatorMixin(
   private var setupProgressViewModel: SetupProgressViewModel? = null
   private var showSetupProgressIndicator: Boolean = true
   private var featureHighlightPopup: FeatureHighlightPopup? = null
+  private var uiStateCollectionJob: Job? = null
 
   init {
     context.withStyledAttributes(
@@ -115,11 +119,13 @@ class FloatingSetupProgressIndicatorMixin(
       return
     }
 
-    viewLifecycleOwner.lifecycleScope.launch {
-      viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-        setupProgressViewModel?.uiState?.collect { uiState -> updateProgressUI(uiState) }
+    uiStateCollectionJob?.cancel()
+    uiStateCollectionJob =
+      viewLifecycleOwner.lifecycleScope.launch {
+        viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+          setupProgressViewModel?.uiState?.collect { uiState -> updateProgressUI(uiState) }
+        }
       }
-    }
   }
 
   private fun ensureIndicatorInflated() {
@@ -221,8 +227,10 @@ class FloatingSetupProgressIndicatorMixin(
     progress = uiState.progressValue.toFloat()
 
     when (uiState.progressUiType) {
-      ProgressUiType.DEFAULT_SOLID ->
-        indicatorColors = intArrayOf(ContextCompat.getColor(this.context, R.color.sud_color_primary))
+      ProgressUiType.DEFAULT_SOLID -> {
+        val color = ContextCompat.getColor(this.context, R.color.sud_color_primary)
+        indicatorColors = intArrayOf(color, color)
+      }
       ProgressUiType.DEFAULT_GRADIENT ->
         indicatorColors =
           intArrayOf(
@@ -308,6 +316,8 @@ class FloatingSetupProgressIndicatorMixin(
     // We would want to show the tool tip again if this is triggered from orientation change. If
     // this is not triggered from Orientation change, tool tip would have handled dismiss with
     // callback as expected behavior.
+    uiStateCollectionJob?.cancel("Mixin detached from window, cancelling uiStateCollectionJob")
+    uiStateCollectionJob = null
     featureHighlightPopup?.dismissWithoutCallback()
     featureHighlightPopup = null
   }

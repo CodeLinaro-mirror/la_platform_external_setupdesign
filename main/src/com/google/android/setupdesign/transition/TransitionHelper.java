@@ -24,6 +24,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.TypedArray;
+import android.os.Build;
 import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
 import android.util.Log;
@@ -242,9 +243,10 @@ public class TransitionHelper {
   @TargetApi(VERSION_CODES.LOLLIPOP)
   public static void applyForwardTransition(
       Activity activity, @TransitionType int transitionId, boolean useClientTransitionSettings) {
-    if (PartnerConfigHelper.shouldApplyModalDialog(activity)) {
+    if (PartnerConfigHelper.shouldApplyModalDialog(activity)
+        && PartnerConfigHelper.isSuwDisableTransitionsInModalViewActive(activity)) {
       // Turn off the transition for modal dialog.
-      activity.overridePendingTransition(/* enterAnim= */ 0, /* exitAnim= */ 0);
+      overrideForwardActivityTransition(activity, /* enterAnim= */ 0, /* exitAnim= */ 0);
       return;
     }
     if (BuildCompatUtils.isAtLeastU()
@@ -286,6 +288,26 @@ public class TransitionHelper {
       activity.overridePendingTransition(/* enterAnim= */ 0, /* exitAnim= */ 0);
     }
     // For TRANSITION_NO_OVERRIDE or other values, do not override the transition
+  }
+
+  @SuppressWarnings("DEPRECATION")
+  private static void overrideForwardActivityTransition(
+      Activity activity, int enterAnim, int exitAnim) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+      activity.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_OPEN, enterAnim, exitAnim);
+    } else {
+      activity.overridePendingTransition(enterAnim, exitAnim);
+    }
+  }
+
+  @SuppressWarnings("DEPRECATION")
+  private static void overrideBackwardActivityTransition(
+      Activity activity, int enterAnim, int exitAnim) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+      activity.overrideActivityTransition(Activity.OVERRIDE_TRANSITION_CLOSE, enterAnim, exitAnim);
+    } else {
+      activity.overridePendingTransition(enterAnim, exitAnim);
+    }
   }
 
   /**
@@ -372,9 +394,10 @@ public class TransitionHelper {
   @TargetApi(VERSION_CODES.LOLLIPOP)
   public static void applyBackwardTransition(
       Activity activity, @TransitionType int transitionId, boolean useClientTransitionSettings) {
-    if (PartnerConfigHelper.shouldApplyModalDialog(activity)) {
+    if (PartnerConfigHelper.shouldApplyModalDialog(activity)
+        && PartnerConfigHelper.isSuwDisableTransitionsInModalViewActive(activity)) {
       // Turn off the transition for modal dialog.
-      activity.overridePendingTransition(/* enterAnim= */ 0, /* exitAnim= */ 0);
+      overrideBackwardActivityTransition(activity, /* enterAnim= */ 0, /* exitAnim= */ 0);
       return;
     }
     if (BuildCompatUtils.isAtLeastU()

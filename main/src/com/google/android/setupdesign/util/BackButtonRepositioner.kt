@@ -1,0 +1,91 @@
+/*
+ * Copyright (C) 2026 The Android Open Source Project
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package com.google.android.setupdesign.util
+
+import android.content.Context
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.google.android.setupcompat.internal.TemplateLayout
+import com.google.android.setupcompat.partnerconfig.PartnerConfig
+import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper
+import com.google.android.setupcompat.template.FooterBarMixin
+import com.google.android.setupdesign.R
+import com.google.android.setupdesign.template.FloatingBackButtonMixin
+
+/**
+ * A utility object to reposition the floating back button to the desired position. Used for the new
+ * Desktop layout.
+ */
+object BackButtonRepositioner {
+
+  @JvmStatic
+  fun repositionFloatingBackButton(templateLayout: TemplateLayout?) {
+    if (templateLayout == null) {
+      return
+    }
+
+    val mixin = templateLayout.getMixin(FloatingBackButtonMixin::class.java)
+    if (mixin == null || mixin.visibility != View.VISIBLE) {
+      return
+    }
+
+    val context: Context = templateLayout.context
+    val buttonContainer: View? =
+      templateLayout.findManagedViewById(R.id.sud_layout_floating_back_button_container)
+    val targetParent: FrameLayout? =
+      templateLayout.findManagedViewById(R.id.suc_intrinsic_size_layout)
+
+    if (buttonContainer == null || targetParent == null) {
+      return
+    }
+
+    val partnerConfigHelper = PartnerConfigHelper.get(context)
+    var paddingBottom =
+      partnerConfigHelper
+        .getDimension(context, PartnerConfig.CONFIG_FOOTER_BUTTON_PADDING_BOTTOM)
+        .toInt()
+    val paddingStart =
+      partnerConfigHelper.getDimension(context, PartnerConfig.CONFIG_LAYOUT_MARGIN_START).toInt()
+
+    if (!PartnerConfigHelper.isSuwUseModalDialogEnabled(context)) {
+      val footerBarMixin = templateLayout.getMixin(FooterBarMixin::class.java)
+      paddingBottom =
+        if (footerBarMixin != null && footerBarMixin.visibility != View.GONE) {
+          paddingBottom + getWindowInsetsBottom(templateLayout)
+        } else {
+          0
+        }
+    }
+
+    (buttonContainer.parent as? ViewGroup)?.removeView(buttonContainer)
+    targetParent.addView(buttonContainer)
+
+    val lp = buttonContainer.layoutParams as FrameLayout.LayoutParams
+    lp.gravity = Gravity.START or Gravity.BOTTOM
+    lp.setMargins(paddingStart, 0, 0, paddingBottom)
+    buttonContainer.layoutParams = lp
+  }
+
+  private fun getWindowInsetsBottom(templateLayout: TemplateLayout): Int {
+    val insets = ViewCompat.getRootWindowInsets(templateLayout)
+    return insets?.getInsets(WindowInsetsCompat.Type.systemBars())?.bottom ?: 0
+  }
+}
