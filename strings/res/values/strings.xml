@@ -75,7 +75,12 @@
     <!-- Percentage of setup progress [CHAR LIMIT=10] -->
     <string name="sud_setup_progress_percentage"><xliff:g id="percentage" example="20">%1$s</xliff:g>%%</string>
 
-    <!-- Icon description for the setup progress indicator [CHAR LIMIT=NONE] -->
-    <string name="sud_setup_progress_indicator_icon_description">Setup progress indicator</string>
+    <!-- Content description for the setup progress indicator [CHAR LIMIT=NONE] -->
+    <string name="sud_setup_progress_indicator_content_description">Setup progress indicator</string>
 
+    <!-- Content description for the setup progress indicator [CHAR LIMIT=NONE] -->
+    <string name="sud_setup_progress_indicator_content_description_with_status"><xliff:g id="status" example="Copying your data">%1$s</xliff:g>, Setup progress indicator</string>
+
+    <!-- Message to show when the setup progress indicator click is not supported on the current screen [CHAR LIMIT=NONE] -->
+    <string name="sud_setup_progress_indicator_click_disabled_message">Your data is copying. Check back in a few moments for more details.</string>
 </resources>

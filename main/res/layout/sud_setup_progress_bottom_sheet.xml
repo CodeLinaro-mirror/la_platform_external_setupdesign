@@ -96,7 +96,9 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:textAppearance="?attr/textAppearanceLabelMedium"
-                    android:layout_marginStart="@dimen/sud_glif_expressive_setup_progress_bs_progress_percentage_margin_start"/>
+                    android:layout_marginStart="@dimen/sud_glif_expressive_setup_progress_bs_progress_percentage_margin_start"
+                    android:importantForAccessibility="no"
+                    android:focusable="false"/>
 
             </LinearLayout>
 
@@ -152,8 +154,7 @@
                             android:id="@+id/sud_setup_progress_bottom_sheet_card_title"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textAppearance="@style/TextAppearance.SudGlifItemTitle"
-                            android:fontFamily="@string/sudFontSecondaryText"
+                            android:textAppearance="@style/TextAppearance.SudExpressiveItemTitle"
                             android:visibility="gone" />
 
                         <View
@@ -166,8 +167,7 @@
                             android:id="@+id/sud_setup_progress_bottom_sheet_card_description"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textAppearance="@style/TextAppearance.SudGlifItemSummary"
-                            android:fontFamily="@string/sudFontSecondaryText"
+                            android:textAppearance="@style/TextAppearance.SudExpressiveItemSummary"
                             android:visibility="gone" />
 
                     </LinearLayout>

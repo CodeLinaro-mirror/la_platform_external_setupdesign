@@ -26,6 +26,7 @@
     android:padding="@dimen/sud_glif_expressive_setup_progress_indicator_container_padding"
     android:clickable="true"
     android:focusable="true"
+    android:contentDescription="@string/sud_setup_progress_indicator_content_description"
     android:filterTouchesWhenObscured="true">
 
     <com.google.android.setupdesign.view.GradientCircularProgressIndicator
@@ -33,6 +34,8 @@
         android:layout_width="@dimen/sud_glif_expressive_setup_progress_indicator_min_size"
         android:layout_height="@dimen/sud_glif_expressive_setup_progress_indicator_min_size"
         android:layout_gravity="center"
+        android:importantForAccessibility="no"
+        android:focusable="false"
         android:clickable="false"
         app:sudTrackThickness="@dimen/sud_glif_expressive_setup_progress_indicator_track_thickness"
         app:sudTrackColor="@color/sud_color_surface_bright"
@@ -40,7 +43,6 @@
 
     <ImageView
         android:id="@+id/sud_setup_progress_indicator_icon"
-        android:contentDescription="@string/sud_setup_progress_indicator_icon_description"
         android:layout_width="@dimen/sud_glif_expressive_setup_progress_indicator_icon_size"
         android:layout_height="@dimen/sud_glif_expressive_setup_progress_indicator_icon_size"
         android:padding="@dimen/sud_glif_expressive_setup_progress_indicator_icon_padding"
@@ -48,6 +50,8 @@
         android:gravity="center"
         android:background="@drawable/sud_setup_progress_indicator_background"
         android:backgroundTint="@color/sud_color_secondary_container"
+        android:importantForAccessibility="no"
+        android:focusable="false"
         android:clickable="false"
         android:visibility="gone"/>
 

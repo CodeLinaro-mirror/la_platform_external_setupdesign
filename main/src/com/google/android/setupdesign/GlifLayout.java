@@ -382,7 +382,9 @@ public class GlifLayout extends PartnerCustomizationLayout {
                   .getDimension(getContext(), PartnerConfig.CONFIG_LAND_MIDDLE_HORIZONTAL_SPACING);
     }
     View headerView = this.findManagedViewById(R.id.sud_landscape_header_area);
-    if (headerView != null) {
+    View headerWrapper = this.findManagedViewById(R.id.sud_landscape_header_area_wrapper);
+    View targetPaddingView = headerWrapper != null ? headerWrapper : headerView;
+    if (targetPaddingView != null) {
       int layoutMarginEnd;
       if (shouldApplyPartnerResource()
           && PartnerConfigHelper.get(getContext())
@@ -397,11 +399,11 @@ public class GlifLayout extends PartnerCustomizationLayout {
         a.recycle();
       }
       int paddingEnd = (horizontalSpacing / 2) - layoutMarginEnd;
-      headerView.setPaddingRelative(
-          headerView.getPaddingStart(),
-          headerView.getPaddingTop(),
+      targetPaddingView.setPaddingRelative(
+          targetPaddingView.getPaddingStart(),
+          targetPaddingView.getPaddingTop(),
           paddingEnd,
-          headerView.getPaddingBottom());
+          targetPaddingView.getPaddingBottom());
     }
     View contentView = this.findManagedViewById(R.id.sud_landscape_content_area);
     if (contentView != null) {
@@ -472,6 +474,9 @@ public class GlifLayout extends PartnerCustomizationLayout {
       if (footerBarMixin != null) {
         // Ensure the footer bar guard is set up.
         footerBarMixin.ensureFooterBarGuard();
+      }
+      if (PartnerConfigHelper.isSuwUseDesktopLayoutEnabled(getContext())) {
+        BackButtonRepositioner.repositionFloatingBackButton(this);
       }
     }
   }
@@ -1037,7 +1042,7 @@ public class GlifLayout extends PartnerCustomizationLayout {
     return super.onApplyWindowInsets(insets);
   }
 
-  private Optional<Boolean> canWholeViewsScrollDown() {
+  protected Optional<Boolean> canWholeViewsScrollDown() {
     ScrollView scrollView = getScrollView();
     ScrollView headerScrollView = getHeaderScrollView();
     if (scrollView == null && headerScrollView == null) {

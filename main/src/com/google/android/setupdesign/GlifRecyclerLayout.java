@@ -34,6 +34,7 @@ import com.google.android.setupcompat.util.ForceTwoPaneHelper;
 import com.google.android.setupdesign.template.RecyclerMixin;
 import com.google.android.setupdesign.template.RecyclerViewScrollHandlingDelegate;
 import com.google.android.setupdesign.template.RequireScrollMixin;
+import java.util.Optional;
 
 /**
  * A GLIF themed layout with a RecyclerView. {@code android:entries} can also be used to specify an
@@ -93,16 +94,20 @@ public class GlifRecyclerLayout extends GlifLayout {
     initBackButton();
   }
 
-  private boolean canWholeViewsScrollDown(ScrollView headerScrollView, RecyclerView recyclerView) {
+  @Override
+  protected Optional<Boolean> canWholeViewsScrollDown() {
+    ScrollView headerScrollView = getHeaderScrollView();
+    RecyclerView recyclerView = getRecyclerView();
+
     if (headerScrollView == null && recyclerView == null) {
-      // No views to scroll down.
-      return false;
+      return Optional.empty();
     }
 
     boolean canHeaderViewScrollDown = canViewScrollDown(headerScrollView);
-    boolean canRecyclerViewScrollDown = recyclerView.canScrollVertically(/* direction= */ 1);
+    boolean canRecyclerViewScrollDown =
+        (recyclerView != null) && recyclerView.canScrollVertically(/* direction= */ 1);
 
-    return canHeaderViewScrollDown || canRecyclerViewScrollDown;
+    return Optional.of(canHeaderViewScrollDown || canRecyclerViewScrollDown);
   }
 
   /**
@@ -112,7 +117,7 @@ public class GlifRecyclerLayout extends GlifLayout {
    */
   public void updateFooterBarBackground() {
     if (PartnerConfigHelper.isGlifExpressiveEnabled(getContext())) {
-      onScrolling(!canWholeViewsScrollDown(getHeaderScrollView(), getRecyclerView()));
+      onScrolling(!canWholeViewsScrollDown().orElse(false));
     }
   }
 

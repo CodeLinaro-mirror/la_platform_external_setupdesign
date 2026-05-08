@@ -24,7 +24,6 @@ import android.view.InflateException
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewStub
-import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.core.content.ContextCompat
@@ -35,6 +34,7 @@ import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.snackbar.Snackbar
 import com.google.android.setupcompat.PartnerCustomizationLayout
 import com.google.android.setupcompat.internal.TemplateLayout
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper
@@ -45,6 +45,8 @@ import com.google.android.setupdesign.FeatureHighlightPopup
 import com.google.android.setupdesign.R
 import com.google.android.setupdesign.data.SetupProgressUiData
 import com.google.android.setupdesign.data.SetupProgressViewModel
+import com.google.android.setupdesign.util.HeaderAreaStyler
+import com.google.android.setupdesign.util.PartnerStyleHelper
 import com.google.android.setupdesign.view.GradientCircularProgressIndicator
 import com.google.android.setupdesign.view.SetupProgressBottomSheet
 import kotlinx.coroutines.Job
@@ -64,7 +66,7 @@ class FloatingSetupProgressIndicatorMixin(
   private val context: Context = templateLayout.context
   private val isOneTapEnabled by lazy { PartnerConfigHelper.isOneTapEnabled(context) }
 
-  private var indicatorContainer: View? = null
+  private var indicatorContainer: FrameLayout? = null
   private var gradientIndicator: GradientCircularProgressIndicator? = null
   private var progressIconView: ImageView? = null
   private var indicatorClickTarget: FrameLayout? = null
@@ -73,6 +75,10 @@ class FloatingSetupProgressIndicatorMixin(
   private var showSetupProgressIndicator: Boolean = true
   private var featureHighlightPopup: FeatureHighlightPopup? = null
   private var uiStateCollectionJob: Job? = null
+  private var isCleaningUpMixin: Boolean = false
+  private var currentSnackbar: Snackbar? = null
+  private var isIndicatorClickDisabled = false
+  private var indicatorDisabledMessage: CharSequence = ""
 
   init {
     context.withStyledAttributes(
@@ -90,6 +96,29 @@ class FloatingSetupProgressIndicatorMixin(
   fun hideIndicator() {
     showSetupProgressIndicator = false
     indicatorContainer?.isVisible = false
+  }
+
+  /**
+   * Disables the indicator's default click behavior. Clicking the indicator will now show a
+   * Snackbar with the provided [message], or a default message if [message] is empty.
+   */
+  fun disableIndicatorClick(message: CharSequence) {
+    isIndicatorClickDisabled = true
+    indicatorDisabledMessage =
+      if (message.isEmpty()) {
+        context.getString(
+          com.google.android.setupdesign.strings.R.string
+            .sud_setup_progress_indicator_click_disabled_message
+        )
+      } else {
+        message
+      }
+  }
+
+  /** Enables the indicator's default click behavior. */
+  fun enableIndicatorClick() {
+    isIndicatorClickDisabled = false
+    indicatorDisabledMessage = ""
   }
 
   /** Should be called when the layout that contains the indicator is attached to a window. */
@@ -149,6 +178,17 @@ class FloatingSetupProgressIndicatorMixin(
 
     indicatorClickTarget?.setOnClickListener {
       setupProgressViewModel?.notifyProgressIndicatorClicked()
+      if (isIndicatorClickDisabled) {
+        showSnackbar(indicatorDisabledMessage)
+      } else {
+        showBottomSheet()
+      }
+    }
+    displayBottomSheetIfPersist()
+  }
+
+  private fun displayBottomSheetIfPersist() {
+    if (!isIndicatorClickDisabled && setupProgressViewModel?.persistBottomSheet == true) {
       showBottomSheet()
     }
   }
@@ -160,6 +200,7 @@ class FloatingSetupProgressIndicatorMixin(
     val viewStub =
       templateLayout.findManagedViewById<View>(R.id.sud_floating_setup_progress_indicator_stub)
         as ViewStub?
+    viewStub?.setOnInflateListener { _, _ -> tryApplyPartnerCustomizationStyle() }
     if (viewStub == null) {
       logger.w("ViewStub not found")
       return null
@@ -172,6 +213,18 @@ class FloatingSetupProgressIndicatorMixin(
     } catch (e: InflateException) {
       logger.w("Incorrect theme: $e")
       null
+    }
+  }
+
+  private fun tryApplyPartnerCustomizationStyle() {
+    if (PartnerConfigHelper.isSuwUseDesktopLayoutEnabled(templateLayout.context)) {
+      return
+    }
+    if (
+      PartnerStyleHelper.shouldApplyPartnerHeavyThemeResource(templateLayout) &&
+        indicatorContainer != null
+    ) {
+      HeaderAreaStyler.applyPartnerCustomizationFloatingIndicatorStyle(indicatorContainer)
     }
   }
 
@@ -189,11 +242,27 @@ class FloatingSetupProgressIndicatorMixin(
     }
     try {
       currentBottomSheet =
-        SetupProgressBottomSheet(activity, checkNotNull(setupProgressViewModel)).also { it.show() }
-    } catch (e: WindowManager.BadTokenException) {
+        SetupProgressBottomSheet(activity, checkNotNull(setupProgressViewModel)).also {
+          it.show()
+          it.setOnDismissListener { _ ->
+            // Do not dismiss the bottom sheet if the activity is changing configurations (e.g.
+            // orientation change).
+            // Do not dismiss the bottom sheet if the mixin is cleaning up. This is required for
+            // activities that doesn't destroy on configuration change.
+            if (!isCleaningUpMixin && !activity.isChangingConfigurations) {
+              setupProgressViewModel?.notifyBottomSheetDismissed()
+            }
+          }
+        }
+    } catch (e: Exception) {
       logger.e("Failed to show BottomSheet", e)
-    } catch (e: IllegalStateException) {
-      logger.e("Failed to show BottomSheet", e)
+      if (e.cause is InflateException || e is InflateException) {
+        showSnackbar(
+          context.getString(
+            com.google.android.setupdesign.strings.R.string
+              .sud_setup_progress_indicator_click_disabled_message)
+        )
+      }
     }
   }
 
@@ -217,7 +286,28 @@ class FloatingSetupProgressIndicatorMixin(
     indicatorContainer?.isVisible = true
     gradientIndicator?.updateGradientIndicator(uiState)
     progressIconView?.updateIndicatorIcon(uiState)
-    inflateTooltip(uiState)
+
+    // Update Content Description for Accessibility
+    val statusText = uiState.bottomSheetTitle
+    indicatorClickTarget?.contentDescription =
+      if (statusText.isNullOrBlank()) {
+        context.getString(
+          com.google.android.setupdesign.strings.R.string
+            .sud_setup_progress_indicator_content_description)
+      } else {
+        context.getString(
+          com.google.android.setupdesign.strings.R.string
+            .sud_setup_progress_indicator_content_description_with_status,
+          statusText,
+        )
+      }
+
+    try {
+      inflateTooltip(uiState)
+    } catch (e: Exception) {
+      logger.e("Failed to inflate tooltip. Hiding indicator.", e)
+      indicatorContainer?.isVisible = false
+    }
   }
 
   private fun GradientCircularProgressIndicator.updateGradientIndicator(
@@ -244,7 +334,11 @@ class FloatingSetupProgressIndicatorMixin(
             ContextCompat.getColor(this.context, R.color.sud_color_tertiary_container),
             ContextCompat.getColor(this.context, R.color.sud_color_on_tertiary),
           )
-      ProgressUiType.ERROR_SOLID -> indicatorColors = intArrayOf(this.getColor(android.R.attr.colorError))
+      ProgressUiType.ERROR_SOLID -> {
+        val color =
+          this.getColor(android.R.attr.colorError)
+        indicatorColors = intArrayOf(color, color)
+      }
       else -> logger.e("Unsupported ProgressUiType: ${uiState.progressUiType}")
     }
   }
@@ -265,11 +359,21 @@ class FloatingSetupProgressIndicatorMixin(
         }
         // Do not display if already visible on screen
         if (featureHighlightPopup?.isToolTipVisible() == false) {
-          setupProgressViewModel?.notifyTooltipShown()
           featureHighlightPopup?.showPopup()
+          // Notify after the tooltip is shown successfully.
+          setupProgressViewModel?.notifyTooltipShown()
         }
       }
     }
+  }
+
+  private fun showSnackbar(message: CharSequence) {
+    currentSnackbar?.dismiss()
+    if (message.isEmpty()) {
+      logger.w("Message is empty, not showing snackbar")
+      return
+    }
+    currentSnackbar = Snackbar.make(templateLayout, message, Snackbar.LENGTH_LONG).apply { show() }
   }
 
   private fun ImageView.updateIndicatorIcon(uiState: SetupProgressUiData) {
@@ -297,7 +401,8 @@ class FloatingSetupProgressIndicatorMixin(
         ContextCompat.getColor(view.context, R.color.sud_color_on_surface)
       ProgressUiType.ACTIONABLE_GRADIENT ->
         ContextCompat.getColor(view.context, R.color.sud_color_tertiary)
-      ProgressUiType.ERROR_SOLID -> view.getColor(android.R.attr.colorError)
+      ProgressUiType.ERROR_SOLID ->
+        view.getColor(android.R.attr.colorError)
       else -> 0 // This should never happen. Return 0 (TRANSPARENT Color) to not set any color.
     }
   }
@@ -317,6 +422,11 @@ class FloatingSetupProgressIndicatorMixin(
     // this is not triggered from Orientation change, tool tip would have handled dismiss with
     // callback as expected behavior.
     uiStateCollectionJob?.cancel("Mixin detached from window, cancelling uiStateCollectionJob")
+    isCleaningUpMixin = true
+    currentBottomSheet?.dismiss()
+    currentBottomSheet = null
+    currentSnackbar?.dismiss()
+    currentSnackbar = null
     uiStateCollectionJob = null
     featureHighlightPopup?.dismissWithoutCallback()
     featureHighlightPopup = null

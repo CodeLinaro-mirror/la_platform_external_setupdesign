@@ -58,6 +58,7 @@ class SetupProgressBottomSheet(context: Context, private val viewModel: SetupPro
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    viewModel.notifyBottomSheetShown()
     setContentView(R.layout.sud_setup_progress_bottom_sheet)
     val rootView = findViewById<View>(R.id.sud_setup_progress_bottom_sheet)
     val viewBinding = ViewBinding(checkNotNull(rootView))

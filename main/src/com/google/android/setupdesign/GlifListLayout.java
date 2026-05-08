@@ -33,6 +33,7 @@ import com.google.android.setupcompat.util.ForceTwoPaneHelper;
 import com.google.android.setupdesign.template.ListMixin;
 import com.google.android.setupdesign.template.ListViewScrollHandlingDelegate;
 import com.google.android.setupdesign.template.RequireScrollMixin;
+import java.util.Optional;
 
 /**
  * A GLIF themed layout with a ListView. {@code android:entries} can also be used to specify an
@@ -88,16 +89,17 @@ public class GlifListLayout extends GlifLayout {
     initBackButton();
   }
 
-  private boolean canWholeViewsScrollDown(ScrollView headerScrollView, ListView listView) {
+  @Override
+  protected Optional<Boolean> canWholeViewsScrollDown() {
+    ScrollView headerScrollView = getHeaderScrollView();
+    ListView listView = listMixin.getListView();
     if (headerScrollView == null && listView == null) {
-      // No views to scroll down.
-      return false;
+      return Optional.empty();
     }
-
     boolean canHeaderViewScrollDown = canViewScrollDown(headerScrollView);
-    boolean canListViewScrollDown = listView.canScrollList(/* direction= */ 1);
-
-    return canHeaderViewScrollDown || canListViewScrollDown;
+    boolean canListViewScrollDown =
+        (listView != null) && listView.canScrollList(/* direction= */ 1);
+    return Optional.of(canHeaderViewScrollDown || canListViewScrollDown);
   }
 
   @Override
@@ -152,7 +154,7 @@ public class GlifListLayout extends GlifLayout {
             @Override
             public void onScroll(
                 AbsListView view, int firstVisibleItem, int visibleItemCount, int totalItemCount) {
-              onScrolling(!canWholeViewsScrollDown(getHeaderScrollView(), listMixin.getListView()));
+              onScrolling(!canWholeViewsScrollDown().orElse(false));
             }
           };
       listView.setOnScrollListener(onListViewScrollListener);
@@ -164,7 +166,7 @@ public class GlifListLayout extends GlifLayout {
           new ViewTreeObserver.OnScrollChangedListener() {
             @Override
             public void onScrollChanged() {
-              onScrolling(!canWholeViewsScrollDown(getHeaderScrollView(), listMixin.getListView()));
+              onScrolling(!canWholeViewsScrollDown().orElse(false));
             }
           };
       headerScrollView.getViewTreeObserver().addOnScrollChangedListener(onScrollChangedListener);

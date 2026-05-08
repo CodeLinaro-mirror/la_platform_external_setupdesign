@@ -50,11 +50,26 @@ object BackButtonRepositioner {
     val context: Context = templateLayout.context
     val buttonContainer: View? =
       templateLayout.findManagedViewById(R.id.sud_layout_floating_back_button_container)
-    val targetParent: FrameLayout? =
+    var targetParent: FrameLayout? =
       templateLayout.findManagedViewById(R.id.suc_intrinsic_size_layout)
 
-    if (buttonContainer == null || targetParent == null) {
+    if (buttonContainer == null) {
       return
+    }
+
+    // If the target parent is not found, use the status layout as the default parent.
+    // because as desktop support freeform window, the screen size maybe small and the
+    // suc_intrinsic_size_layout may not exist and we use the compact layout instead.
+    if (targetParent == null) {
+      targetParent = templateLayout.findManagedViewById(R.id.suc_layout_status)
+    }
+
+    if (targetParent == null) {
+      return
+    }
+    if (buttonContainer.parent != targetParent) {
+      (buttonContainer.parent as? ViewGroup)?.removeView(buttonContainer)
+      targetParent.addView(buttonContainer)
     }
 
     val partnerConfigHelper = PartnerConfigHelper.get(context)
@@ -70,18 +85,30 @@ object BackButtonRepositioner {
       paddingBottom =
         if (footerBarMixin != null && footerBarMixin.visibility != View.GONE) {
           paddingBottom + getWindowInsetsBottom(templateLayout)
-        } else {
+        } else if (getWindowInsetsBottom(templateLayout) > 0) {
           0
+        } else {
+          paddingBottom
         }
     }
 
-    (buttonContainer.parent as? ViewGroup)?.removeView(buttonContainer)
-    targetParent.addView(buttonContainer)
-
     val lp = buttonContainer.layoutParams as FrameLayout.LayoutParams
-    lp.gravity = Gravity.START or Gravity.BOTTOM
-    lp.setMargins(paddingStart, 0, 0, paddingBottom)
-    buttonContainer.layoutParams = lp
+    val targetGravity = Gravity.START or Gravity.BOTTOM
+    if (
+      lp.gravity != targetGravity ||
+        lp.leftMargin != paddingStart ||
+        lp.bottomMargin != paddingBottom
+    ) {
+      lp.gravity = targetGravity
+      lp.setMargins(paddingStart, 0, 0, paddingBottom)
+      buttonContainer.layoutParams = lp
+    }
+
+    val footerBarMixin = templateLayout.getMixin(FooterBarMixin::class.java)
+    val footerBar = footerBarMixin?.getButtonContainer()
+    if (footerBar != null) {
+      FooterBarMixin.elevateBackButton(buttonContainer, footerBar)
+    }
   }
 
   private fun getWindowInsetsBottom(templateLayout: TemplateLayout): Int {

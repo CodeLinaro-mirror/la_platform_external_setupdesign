@@ -60,6 +60,13 @@ class SetupProgressViewModel(private val applicationContext: Context) : ViewMode
   var persistToolTip: Boolean = false
     private set
 
+  /**
+   * Whether the bottom sheet should be persisted across orientation changes. This is set to `true`
+   * when the bottom sheet is shown and `false` when the bottom sheet is dismissed.
+   */
+  var persistBottomSheet: Boolean = false
+    private set
+
   /** Should be called when the progress indicator in the UI is clicked. */
   fun notifyProgressIndicatorClicked() {
     viewModelScope.launch { restoreProgressRepository.notifyProgressIndicatorClicked() }
@@ -114,6 +121,16 @@ class SetupProgressViewModel(private val applicationContext: Context) : ViewMode
       logger.e("Failed to get bitmap for resId $resId", e)
       null
     }
+  }
+
+  /** Should be called when the bottom sheet in the UI is shown. */
+  fun notifyBottomSheetShown() {
+    persistBottomSheet = true
+  }
+
+  /** Should be called when the bottom sheet in the UI is dismissed by the user. */
+  fun notifyBottomSheetDismissed() {
+    persistBottomSheet = false
   }
 
   companion object {
