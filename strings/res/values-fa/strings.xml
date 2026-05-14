@@ -37,5 +37,10 @@
     <string name="sud_qrcode_pause_animation" msgid="8020679467838417508">"موقتاً متوقف کردن پویانمایی"</string>
     <string name="sud_qrcode_resume_animation" msgid="2599333154907970052">"ازسر گرفتن پویانمایی"</string>
     <string name="sud_setup_progress_percentage" msgid="618943227252023679">"‫<xliff:g id="PERCENTAGE">%1$s</xliff:g>%%"</string>
-    <string name="sud_setup_progress_indicator_icon_description" msgid="462742966572740442">"نشانگر پیشرفت راه‌اندازی"</string>
+    <!-- no translation found for sud_setup_progress_indicator_content_description (5037531309982891438) -->
+    <skip />
+    <!-- no translation found for sud_setup_progress_indicator_content_description_with_status (4050085770327514649) -->
+    <skip />
+    <!-- no translation found for sud_setup_progress_indicator_click_disabled_message (4517082676801566356) -->
+    <skip />
 </resources>
