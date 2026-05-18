@@ -32,7 +32,6 @@ import android.view.View
 import android.view.animation.LinearInterpolator
 import androidx.core.content.withStyledAttributes
 import androidx.core.os.BundleCompat
-import androidx.core.view.isVisible
 import com.google.android.setupdesign.R
 import kotlin.math.PI
 import kotlin.math.sin
@@ -45,6 +44,8 @@ class GradientCircularProgressIndicator
 @JvmOverloads
 constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0) :
   View(context, attrs, defStyleAttr) {
+
+  private var isEffectivelyVisible = false
 
   // Paints
   private val backgroundTrackPaint =
@@ -77,6 +78,8 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
   /** The thickness of the indicator in DPs. */
   var trackThicknessDp: Float = 4f
     set(value) {
+      if (field == value) return
+
       field = value
       syncThickness()
     }
@@ -84,9 +87,11 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
   /** The current progress of the indicator (0 to 100). Ignored if [isIndeterminate] is true. */
   var progress: Float = 0f
     set(value) {
-      // Coerce input to 0-100 range and store
-      field = value.coerceIn(minimumValue = 0f, maximumValue = 100f)
-      if (!isIndeterminate) invalidate()
+      val coercedValue = value.coerceIn(minimumValue = 0f, maximumValue = 100f)
+      if (field == coercedValue) return
+
+      field = coercedValue
+      if (!isIndeterminate) postInvalidateIfVisible()
     }
 
   /**
@@ -95,23 +100,21 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
    */
   var isIndeterminate: Boolean = true
     set(value) {
-      if (field != value) {
-        field = value
-        if (value && isAttachedToWindow && isVisible) {
-          startIndeterminateAnimation()
-        } else {
-          stopIndeterminateAnimation()
-        }
-        invalidate()
-      }
+      if (field == value) return
+
+      field = value
+      updateAnimationState()
+      postInvalidateIfVisible()
     }
 
   /** The color of the background track ring. */
   var trackColor: Int = Color.TRANSPARENT
     set(value) {
+      if (field == value) return
+
       field = value
       backgroundTrackPaint.color = value
-      invalidate()
+      postInvalidateIfVisible()
     }
 
   /**
@@ -122,13 +125,16 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
   var indicatorColors: IntArray = intArrayOf()
     set(value) {
       // LinearGradient requires at least two colors. If only one is provided, duplicate it.
-      field = if (value.size == 1) intArrayOf(value[0], value[0]) else value
+      val newColors = if (value.size == 1) intArrayOf(value[0], value[0]) else value
+      if (field.contentEquals(newColors)) return
+
+      field = newColors
       isMultiColor = field.size > 1 && field.any { it != field[0] }
 
       // Safety Check: Shader requires width/height > 0
       if (width > 0 && height > 0) {
         updateShaderConfiguration()
-        invalidate()
+        postInvalidateIfVisible()
       }
     }
 
@@ -161,12 +167,18 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
     backgroundTrackPaint.color = trackColor
   }
 
+  private fun postInvalidateIfVisible() {
+    if (isEffectivelyVisible) {
+      postInvalidate()
+    }
+  }
+
   /** Synchronizes the pixel-based stroke widths with the current DP thickness. */
   private fun syncThickness() {
     trackThicknessPx = trackThicknessDp * context.resources.displayMetrics.density
     backgroundTrackPaint.strokeWidth = trackThicknessPx
     progressPaint.strokeWidth = trackThicknessPx
-    invalidate()
+    postInvalidateIfVisible()
   }
 
   private fun updateShaderConfiguration() {
@@ -198,7 +210,7 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
         addUpdateListener {
           gradientRotation = it.animatedValue as Float
           // Only invalidate if there's a gradient to rotate
-          if (isMultiColor && isAttachedToWindow && isVisible) {
+          if (isMultiColor) {
             invalidate()
           }
         }
@@ -212,7 +224,9 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
   }
 
   private fun startIndeterminateAnimation() {
-    indeterminateAnimator?.cancel()
+    if (indeterminateAnimator != null) {
+      return
+    }
     indeterminateAnimator =
       ValueAnimator.ofFloat(0f, 1f).apply {
         duration = 2000
@@ -223,6 +237,8 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
           indeterminateOffset = fraction * 720f
           val sweepFraction = (sin(fraction * PI * 2 - PI / 2) + 1) / 2
           indeterminateSweep = (sweepFraction * 280f + 20f).toFloat()
+          // Use invalidate() instead of postInvalidate() inside animators to avoid unnecessary
+          // object allocations and prevent jitter.
           invalidate()
         }
         start()
@@ -234,16 +250,48 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
     indeterminateAnimator = null
   }
 
+  private fun updateAnimationState() {
+    if (isEffectivelyVisible) {
+      startGradientAnimation()
+    } else {
+      stopGradientAnimation()
+    }
+
+    if (isEffectivelyVisible && isIndeterminate) {
+      startIndeterminateAnimation()
+    } else {
+      stopIndeterminateAnimation()
+    }
+  }
+
+  private fun checkVisibilityAndToggleAnimation() {
+    // isShown checks this view AND all parent views for VISIBLE state
+    val isEffectivelyVisibleNow = isAttachedToWindow && isShown && windowVisibility == VISIBLE
+
+    if (isEffectivelyVisible != isEffectivelyVisibleNow) {
+      isEffectivelyVisible = isEffectivelyVisibleNow
+      updateAnimationState()
+    }
+  }
+
+  override fun onVisibilityChanged(changedView: View, visibility: Int) {
+    super.onVisibilityChanged(changedView, visibility)
+    checkVisibilityAndToggleAnimation()
+  }
+
+  override fun onWindowVisibilityChanged(visibility: Int) {
+    super.onWindowVisibilityChanged(visibility)
+    checkVisibilityAndToggleAnimation()
+  }
+
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
-    startGradientAnimation()
-    if (isIndeterminate) {
-      startIndeterminateAnimation()
-    }
+    checkVisibilityAndToggleAnimation()
   }
 
   override fun onDetachedFromWindow() {
     super.onDetachedFromWindow()
+    isEffectivelyVisible = false
     stopGradientAnimation()
     stopIndeterminateAnimation()
   }
