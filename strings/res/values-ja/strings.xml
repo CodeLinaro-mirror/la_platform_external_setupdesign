@@ -37,10 +37,7 @@
     <string name="sud_qrcode_pause_animation" msgid="8020679467838417508">"アニメーションを一時停止する"</string>
     <string name="sud_qrcode_resume_animation" msgid="2599333154907970052">"アニメーションを再開する"</string>
     <string name="sud_setup_progress_percentage" msgid="618943227252023679">"<xliff:g id="PERCENTAGE">%1$s</xliff:g>%%"</string>
-    <!-- no translation found for sud_setup_progress_indicator_content_description (5037531309982891438) -->
-    <skip />
-    <!-- no translation found for sud_setup_progress_indicator_content_description_with_status (4050085770327514649) -->
-    <skip />
-    <!-- no translation found for sud_setup_progress_indicator_click_disabled_message (4517082676801566356) -->
-    <skip />
+    <string name="sud_setup_progress_indicator_content_description" msgid="5037531309982891438">"設定の進行状況インジケーター"</string>
+    <string name="sud_setup_progress_indicator_content_description_with_status" msgid="4050085770327514649">"<xliff:g id="STATUS">%1$s</xliff:g>、設定の進行状況インジケーター"</string>
+    <string name="sud_setup_progress_indicator_click_disabled_message" msgid="4517082676801566356">"データをコピーしています。詳細については、しばらくしてからもう一度ご確認ください。"</string>
 </resources>
