@@ -352,6 +352,7 @@
         <attr name="sudIsAnimatedIconDelayed" format="boolean" />
         <attr name="sudUpscaleIcon" format="boolean" />
         <attr name="sudIconTint" />
+        <attr name="sudDisableApplyIconColor" format="boolean" />
     </declare-styleable>
 
     <declare-styleable name="SudListMixin">

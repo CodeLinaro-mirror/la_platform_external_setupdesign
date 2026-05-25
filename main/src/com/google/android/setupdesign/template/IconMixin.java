@@ -72,6 +72,7 @@ public class IconMixin implements Mixin {
   private final int originalHeight;
   private final ImageView.ScaleType originalScaleType;
   private final Context context;
+  private boolean disableApplyIconColor = false;
   private boolean isAnimatedIconDelayed = true;
   @DrawableRes private int staticResIcon = 0;
   private LottieAnimationView lottieView;
@@ -131,6 +132,9 @@ public class IconMixin implements Mixin {
 
     isAnimatedIconDelayed =
         a.getBoolean(R.styleable.SudIconMixin_sudIsAnimatedIconDelayed, /* defValue= */ true);
+
+    disableApplyIconColor =
+        a.getBoolean(R.styleable.SudIconMixin_sudDisableApplyIconColor, /* defValue= */ false);
 
     final boolean upscaleIcon =
         a.getBoolean(R.styleable.SudIconMixin_sudUpscaleIcon, /* defValue= */ false);
@@ -234,11 +238,13 @@ public class IconMixin implements Mixin {
             lottieView.setVisibility(View.VISIBLE);
             if (!isSetAnimatedIcon) {
               lottieView.setImageDrawable(icon);
-              if (icon != null) {
+              if (icon != null && !disableApplyIconColor) {
                 lottieView.setColorFilter(
                     new PorterDuffColorFilter(
                         getColorFromAttr(context, android.R.attr.colorPrimary),
                         PorterDuff.Mode.SRC_IN));
+              } else {
+                lottieView.clearColorFilter();
               }
             }
           }
@@ -273,11 +279,13 @@ public class IconMixin implements Mixin {
             lottieView.setVisibility(View.VISIBLE);
             if (!isSetAnimatedIcon) {
               lottieView.setImageResource(icon);
-              if (icon != 0) {
+              if (icon != 0 && !disableApplyIconColor) {
                 lottieView.setColorFilter(
                     new PorterDuffColorFilter(
                         getColorFromAttr(context, android.R.attr.colorPrimary),
                         PorterDuff.Mode.SRC_IN));
+              } else {
+                lottieView.clearColorFilter();
               }
             }
           }
