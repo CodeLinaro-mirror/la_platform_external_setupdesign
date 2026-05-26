@@ -33,6 +33,7 @@ import androidx.annotation.VisibleForTesting;
 import com.google.android.setupcompat.internal.TemplateLayout;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupcompat.template.Mixin;
+import com.google.android.setupcompat.util.KeyboardHelper;
 import com.google.android.setupdesign.R;
 import com.google.android.setupdesign.util.HeaderAreaStyler;
 import com.google.android.setupdesign.util.ItemStyler;
@@ -172,8 +173,20 @@ public class FloatingBackButtonMixin implements Mixin {
     if (backButton != null) {
       ItemStyler.applyFocusRingDrawable(
           backButton.getContext(), backButton, ItemStyler.FocusIndicatorShape.CIRCLE, null);
-      if (titleView != null) {
+      if (titleView != null
+          && !PartnerConfigHelper.isSuwUseDesktopLayoutEnabled(templateLayout.getContext())) {
         backButton.setAccessibilityTraversalBefore(titleView.getId());
+      }
+
+      if (KeyboardHelper.isKeyboardFocusEnhancementEnabled(templateLayout.getContext())) {
+        View a11yBtn = templateLayout.findManagedViewById(R.id.accessibility_button);
+        if (a11yBtn != null
+            && PartnerConfigHelper.isSuwUseA11yShortcutEnabled(templateLayout.getContext())
+            && PartnerConfigHelper.shouldApplyModalDialog(templateLayout.getContext())) {
+          a11yBtn.setAccessibilityTraversalBefore(backButton.getId());
+          a11yBtn.setNextFocusForwardId(backButton.getId());
+          backButton.setAccessibilityTraversalAfter(a11yBtn.getId());
+        }
       }
     }
   }

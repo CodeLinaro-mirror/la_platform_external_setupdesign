@@ -83,10 +83,38 @@ public class RecyclerViewScrollHandlingDelegate implements ScrollHandlingDelegat
   }
 
   @Override
-  public void pageScrollDown() {
+  public int getRemainingScroll() {
     if (recyclerView != null) {
-      final int height = recyclerView.getHeight();
-      recyclerView.smoothScrollBy(0, height);
+      int offset = recyclerView.computeVerticalScrollOffset();
+      int range =
+          recyclerView.computeVerticalScrollRange() - recyclerView.computeVerticalScrollExtent();
+      return range - offset;
+    }
+    return 0;
+  }
+
+  @Override
+  public int getPageHeight() {
+    if (recyclerView != null) {
+      return recyclerView.getHeight();
+    }
+    return 0;
+  }
+
+  @Override
+  public void scrollBy(int scrollAmount) {
+    if (recyclerView != null) {
+      recyclerView.smoothScrollBy(0, scrollAmount);
+    }
+  }
+
+  @Override
+  public void scrollToBottom() {
+    if (recyclerView != null && recyclerView.getAdapter() != null) {
+      recyclerView.smoothScrollToPosition(recyclerView.getAdapter().getItemCount() - 1);
+      if (!recyclerView.canScrollVertically(1)) {
+        requireScrollMixin.notifyScrollabilityChange(false);
+      }
     }
   }
 }

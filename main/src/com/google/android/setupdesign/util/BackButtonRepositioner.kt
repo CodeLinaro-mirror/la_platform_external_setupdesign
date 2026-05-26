@@ -20,9 +20,11 @@ import android.content.Context
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import com.google.android.setupcompat.PartnerCustomizationLayout
 import com.google.android.setupcompat.internal.TemplateLayout
 import com.google.android.setupcompat.partnerconfig.PartnerConfig
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper
@@ -82,6 +84,13 @@ object BackButtonRepositioner {
 
     if (!PartnerConfigHelper.isSuwUseModalDialogEnabled(context)) {
       val footerBarMixin = templateLayout.getMixin(FooterBarMixin::class.java)
+
+      // If the back button is visible on a desktop layout, force the footer bar to be
+      // inflated and visible to prevent the scrollable content from overlapping the button.
+      if (PartnerConfigHelper.isSuwUseDesktopLayoutEnabled(context)) {
+        footerBarMixin?.forceFooterBarVisible()
+      }
+
       paddingBottom =
         if (footerBarMixin != null && footerBarMixin.visibility != View.GONE) {
           paddingBottom + getWindowInsetsBottom(templateLayout)
@@ -108,11 +117,28 @@ object BackButtonRepositioner {
     val footerBar = footerBarMixin?.getButtonContainer()
     if (footerBar != null) {
       FooterBarMixin.elevateBackButton(buttonContainer, footerBar)
+      // Pull the back button into the footer focus flow for screen readers (e.g. TalkBack)
+      buttonContainer.accessibilityTraversalBefore = footerBar.id
     }
   }
 
   private fun getWindowInsetsBottom(templateLayout: TemplateLayout): Int {
+    val activity = PartnerCustomizationLayout.lookupActivityFromContext(templateLayout.context)
+    var shouldAdjustForIme = true
+    activity?.window?.attributes?.softInputMode?.let { mode ->
+      val adjustFlags = mode and WindowManager.LayoutParams.SOFT_INPUT_MASK_ADJUST
+      if (adjustFlags == WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING) {
+        shouldAdjustForIme = false
+      }
+    }
     val insets = ViewCompat.getRootWindowInsets(templateLayout)
-    return insets?.getInsets(WindowInsetsCompat.Type.systemBars())?.bottom ?: 0
+    val types =
+      if (shouldAdjustForIme) {
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()
+      } else {
+        WindowInsetsCompat.Type.systemBars()
+      }
+
+    return insets?.getInsets(types)?.bottom ?: 0
   }
 }

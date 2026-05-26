@@ -75,8 +75,17 @@ public class RequireScrollMixin implements Mixin {
     /** Starts listening to scrollability changes at the target scrollable container. */
     void startListening();
 
-    /** Scroll the page content down by one page. */
-    void pageScrollDown();
+    /** Returns the remaining scroll distance. */
+    int getRemainingScroll();
+
+    /** Returns the height of the visible page. */
+    int getPageHeight();
+
+    /** Scroll the page content down by the specified amount. */
+    void scrollBy(int scrollAmount);
+
+    /** Scroll to the absolute bottom of the content. */
+    void scrollToBottom();
   }
 
   /* non-static section */
@@ -129,6 +138,9 @@ public class RequireScrollMixin implements Mixin {
    * and if scrolling is not required, delegates to the wrapped {@code listener}. Note that you
    * should call {@link #requireScroll()} as well in order to start requiring scrolling.
    *
+   * <p>In Glif Expressive mode, the scroll amount may be less than a full page height to provide a
+   * smoother transition to the bottom.
+   *
    * @param listener The listener to be invoked when scrolling is not needed and the user taps on
    *     the button. If {@code null}, the click listener will be a no-op when scroll is not
    *     required.
@@ -140,7 +152,25 @@ public class RequireScrollMixin implements Mixin {
       @Override
       public void onClick(View view) {
         if (requiringScrollToBottom) {
-          delegate.pageScrollDown();
+          int remaining = delegate.getRemainingScroll();
+          int pageHeight = delegate.getPageHeight();
+
+          if (remaining > pageHeight) {
+            int amount;
+            Context context = templateLayout.getContext();
+            if (PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
+              // In Expressive mode, if the remaining scroll distance is less than two pages,
+              // scroll by exactly half of the remaining distance. This evenly splits the remaining
+              // scroll distance between this click and the next click (which scrolls to bottom),
+              // avoiding an abrupt full-page scroll followed by an awkwardly small final scroll.
+              amount = Math.min(remaining / 2, pageHeight);
+            } else {
+              amount = pageHeight;
+            }
+            delegate.scrollBy(amount);
+          } else {
+            delegate.scrollToBottom();
+          }
         } else if (listener != null) {
           listener.onClick(view);
         }

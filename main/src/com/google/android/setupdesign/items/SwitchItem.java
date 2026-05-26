@@ -21,17 +21,19 @@ import android.content.res.TypedArray;
 import androidx.appcompat.widget.SwitchCompat;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.View.OnClickListener;
 import android.widget.CompoundButton;
+import androidx.annotation.Nullable;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupdesign.R;
 
 /**
  * An item that is displayed with a switch, with methods to manipulate and listen to the checked
- * state of the switch. Note that by default, only click on the switch will change the on-off state.
- * To change the switch state when tapping on the text, use the click handlers of list view or
- * RecyclerItemAdapter with {@link #toggle(View)}.
+ * state of the switch. Clicking the item will change the on-off state. The click behavior can be
+ * intercepted by {@link OnItemClickInterceptor}.
  */
-public class SwitchItem extends Item implements CompoundButton.OnCheckedChangeListener {
+public class SwitchItem extends Item
+    implements CompoundButton.OnCheckedChangeListener, OnClickListener {
 
   /** Listener for check state changes of this switch item. */
   public interface OnCheckedChangeListener {
@@ -44,8 +46,23 @@ public class SwitchItem extends Item implements CompoundButton.OnCheckedChangeLi
     void onCheckedChange(SwitchItem item, boolean isChecked);
   }
 
+  /**
+   * Interface definition for a callback to intercept item click events. Return true to consume the
+   * click and prevent the default switch toggle.
+   */
+  public interface OnItemClickInterceptor {
+    /**
+     * Called when this switch item is clicked.
+     *
+     * @param item The switch item that was clicked.
+     * @return True to consume the click event (skips default toggle behavior), false otherwise.
+     */
+    boolean onInterceptClick(SwitchItem item);
+  }
+
   private boolean checked = false;
   private OnCheckedChangeListener listener;
+  private OnItemClickInterceptor clickInterceptor;
 
   /** Creates a default switch item. */
   public SwitchItem() {
@@ -110,6 +127,8 @@ public class SwitchItem extends Item implements CompoundButton.OnCheckedChangeLi
   @Override
   public void onBindView(View view) {
     super.onBindView(view);
+    view.setOnClickListener(this);
+
     final SwitchCompat switchView = (SwitchCompat) view.findViewById(R.id.sud_items_switch);
     switchView.setOnCheckedChangeListener(null);
     switchView.setChecked(checked);
@@ -135,11 +154,41 @@ public class SwitchItem extends Item implements CompoundButton.OnCheckedChangeLi
     this.listener = listener;
   }
 
+  /**
+   * Sets a listener to intercept click events on this item. If the listener returns true, the
+   * default behavior (toggling the switch) is skipped.
+   *
+   * @param clickInterceptor The interceptor to handle clicks, or null to restore default behavior.
+   */
+  public void setOnItemClickInterceptor(@Nullable OnItemClickInterceptor clickInterceptor) {
+    this.clickInterceptor = clickInterceptor;
+  }
+
+  /**
+   * Returns the callback registered to intercept click events.
+   *
+   * @return The registered interceptor, or null if none is set.
+   */
+  @Nullable
+  public OnItemClickInterceptor getOnItemClickInterceptor() {
+    return clickInterceptor;
+  }
+
   @Override
   public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
     checked = isChecked;
     if (listener != null) {
       listener.onCheckedChange(this, isChecked);
     }
+  }
+
+  @Override
+  public void onClick(View v) {
+    // If the interceptor is set and consumes the event (returns true),
+    // skip the default toggle behavior.
+    if (clickInterceptor != null && clickInterceptor.onInterceptClick(this)) {
+      return;
+    }
+    toggle(v);
   }
 }

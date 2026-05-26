@@ -60,10 +60,30 @@ public class ListViewScrollHandlingDelegate
   }
 
   @Override
-  public void pageScrollDown() {
+  public int getRemainingScroll() {
+    return Integer.MAX_VALUE; // Fallback to full page scroll
+  }
+
+  @Override
+  public int getPageHeight() {
     if (listView != null) {
-      final int height = listView.getHeight();
-      listView.smoothScrollBy(height, SCROLL_DURATION);
+      return listView.getHeight();
+    }
+    return 0;
+  }
+
+  @Override
+  public void scrollBy(int scrollAmount) {
+    if (listView != null) {
+      listView.smoothScrollBy(scrollAmount, SCROLL_DURATION);
+    }
+  }
+
+  @Override
+  public void scrollToBottom() {
+    // Should not be called if getRemainingScroll returns MAX_VALUE.
+    if (listView != null) {
+      listView.smoothScrollBy(listView.getHeight(), SCROLL_DURATION);
     }
   }
 

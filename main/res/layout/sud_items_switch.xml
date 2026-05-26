@@ -21,9 +21,12 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:baselineAligned="false"
-    android:orientation="horizontal">
+    android:orientation="horizontal"
+    android:filterTouchesWhenObscured="true"
+    android:focusable="true"
+    android:clickable="true">
 
-    <FrameLayout
+   <FrameLayout
         android:id="@+id/sud_items_icon_container"
         android:layout_width="@dimen/sud_items_icon_container_width"
         android:layout_height="wrap_content"
@@ -74,6 +77,8 @@
         style="@style/SudSwitchStyle"
         android:layout_width="wrap_content"
         android:layout_height="match_parent"
-        android:layout_gravity="center_vertical" />
+        android:layout_gravity="center_vertical"
+        android:focusable="false"
+        android:clickable="false" />
 
 </LinearLayout>

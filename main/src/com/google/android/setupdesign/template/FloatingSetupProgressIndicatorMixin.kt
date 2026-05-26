@@ -260,7 +260,8 @@ class FloatingSetupProgressIndicatorMixin(
         showSnackbar(
           context.getString(
             com.google.android.setupdesign.strings.R.string
-              .sud_setup_progress_indicator_click_disabled_message)
+              .sud_setup_progress_indicator_click_disabled_message
+          )
         )
       }
     }
@@ -293,7 +294,8 @@ class FloatingSetupProgressIndicatorMixin(
       if (statusText.isNullOrBlank()) {
         context.getString(
           com.google.android.setupdesign.strings.R.string
-            .sud_setup_progress_indicator_content_description)
+            .sud_setup_progress_indicator_content_description
+        )
       } else {
         context.getString(
           com.google.android.setupdesign.strings.R.string
