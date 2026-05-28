@@ -21,13 +21,13 @@ import android.content.res.TypedArray;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
-import android.util.Log;
 import android.util.SparseIntArray;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.LinearLayout;
+import com.google.android.material.focus.FocusRingDrawable;
 import com.google.android.setupcompat.partnerconfig.PartnerConfig;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupdesign.R;
@@ -215,6 +215,13 @@ public class ItemAdapter extends BaseAdapter implements ItemHierarchy.Observer {
             bottomCornerRadius,
             bottomCornerRadius
           });
+      if (PartnerConfigHelper.isSuwUseFocusRingThemeEnabled(convertView.getContext())) {
+        FocusRingDrawable focusRingDrawable = FocusRingDrawable.findAndMutate(clickDrawable);
+        if (focusRingDrawable != null) {
+          focusRingDrawable.setDrawable(background);
+          var unused = focusRingDrawable.updateFocusRingShapeAppearanceFromWrappedDrawable();
+        }
+      }
       final Drawable[] layers = {background, clickDrawable};
       convertView.setBackgroundDrawable(new LayerDrawable(layers));
     }

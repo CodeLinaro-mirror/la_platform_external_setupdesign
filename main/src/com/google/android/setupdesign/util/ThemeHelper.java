@@ -290,19 +290,37 @@ public final class ThemeHelper {
     @StyleRes int defaultTheme;
 
     if (PartnerConfigHelper.shouldApplyModalDialog(context)) {
-      LOG.atInfo("Applying the modal dialog style");
-      return isDayNightEnabled
-          ? R.style.SudThemeModalGlifExpressive_DayNight
-          : R.style.SudThemeModalGlifExpressive_Light;
+      if (PartnerConfigHelper.isSuwUseFocusRingThemeEnabled(context)) {
+        LOG.atInfo("Applying the modal dialog focus rings style");
+        return isDayNightEnabled
+            ? R.style.SudThemeModalGlifExpressiveFocusRings_DayNight
+            : R.style.SudThemeModalGlifExpressiveFocusRings_Light;
+      } else {
+        LOG.atInfo("Applying the modal dialog style");
+        return isDayNightEnabled
+            ? R.style.SudThemeModalGlifExpressive_DayNight
+            : R.style.SudThemeModalGlifExpressive_Light;
+      }
     } else if (shouldApplyGlifExpressiveStyle(context)) {
-      LOG.atInfo(
-          "Return "
-              + (isDayNightEnabled
-                  ? "SudThemeGlifExpressive_DayNight"
-                  : "SudThemeGlifExpressive_Light"));
-      return isDayNightEnabled
-          ? R.style.SudThemeGlifExpressive_DayNight
-          : R.style.SudThemeGlifExpressive_Light;
+      if (PartnerConfigHelper.isSuwUseFocusRingThemeEnabled(context)) {
+        LOG.atInfo(
+            "Return "
+                + (isDayNightEnabled
+                    ? "SudThemeGlifExpressiveFocusRings_DayNight"
+                    : "SudThemeGlifExpressiveFocusRings_Light"));
+        return isDayNightEnabled
+            ? R.style.SudThemeGlifExpressiveFocusRings_DayNight
+            : R.style.SudThemeGlifExpressiveFocusRings_Light;
+      } else {
+        LOG.atInfo(
+            "Return "
+                + (isDayNightEnabled
+                    ? "SudThemeGlifExpressive_DayNight"
+                    : "SudThemeGlifExpressive_Light"));
+        return isDayNightEnabled
+            ? R.style.SudThemeGlifExpressive_DayNight
+            : R.style.SudThemeGlifExpressive_Light;
+      }
     }
 
     String themeResToString = "";

@@ -210,9 +210,7 @@ public class ExpandableSwitchItem extends SwitchItem
         ViewCompat.setAccessibilityDelegate(contentContainer, accessibilityDelegate);
       }
       if (moreInfo != null) {
-        if (!canExpanded) {
-          moreInfo.setVisibility(View.GONE);
-        }
+        moreInfo.setVisibility(canExpanded ? View.VISIBLE : View.GONE);
       }
       View switchItem = view.findViewById(R.id.sud_items_switch);
 

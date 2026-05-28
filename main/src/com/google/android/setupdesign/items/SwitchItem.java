@@ -72,7 +72,12 @@ public class SwitchItem extends Item
   public SwitchItem(Context context) {
     super();
     if (PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
-      setLayoutResource(R.layout.sud_items_switch_expressive);
+      // TODO: b/506082733 - Update to use focus ring theme always.
+      if (PartnerConfigHelper.isSuwUseFocusRingThemeEnabled(context)) {
+        setLayoutResource(R.layout.sud_items_switch_expressive_focusrings);
+      } else {
+        setLayoutResource(R.layout.sud_items_switch_expressive);
+      }
     }
   }
 
@@ -85,7 +90,12 @@ public class SwitchItem extends Item
   public SwitchItem(Context context, AttributeSet attrs) {
     super(context, attrs);
     if (PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
-      setLayoutResource(R.layout.sud_items_switch_expressive);
+      // TODO: b/506082733 - Update to use focus ring theme always.
+      if (PartnerConfigHelper.isSuwUseFocusRingThemeEnabled(context)) {
+        setLayoutResource(R.layout.sud_items_switch_expressive_focusrings);
+      } else {
+        setLayoutResource(R.layout.sud_items_switch_expressive);
+      }
     }
     final TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.SudSwitchItem);
     checked = a.getBoolean(R.styleable.SudSwitchItem_android_checked, false);

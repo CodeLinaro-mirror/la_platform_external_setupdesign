@@ -34,6 +34,7 @@ import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
+import com.google.android.material.focus.FocusRingDrawable;
 import com.google.android.setupcompat.partnerconfig.PartnerConfig;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupdesign.R;
@@ -323,6 +324,14 @@ public class RecyclerItemAdapter extends RecyclerView.Adapter<ItemViewHolder>
             });
         final Drawable[] layers = {background, clickDrawable};
         view.setBackgroundDrawable(new PatchedLayerDrawable(layers));
+        if (PartnerConfigHelper.isSuwUseFocusRingThemeEnabled(view.getContext())) {
+          FocusRingDrawable focusRingDrawable = FocusRingDrawable.findAndMutate(clickDrawable);
+          if (focusRingDrawable != null) {
+            focusRingDrawable.setDrawable(background);
+            var unused = focusRingDrawable.updateFocusRingShapeAppearanceFromWrappedDrawable();
+          }
+        }
+
         if (Build.VERSION.SDK_INT >= VERSION_CODES.LOLLIPOP) {
           view.setClipToOutline(true);
           view.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
