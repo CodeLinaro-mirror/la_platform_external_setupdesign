@@ -1058,4 +1058,27 @@ public class GlifLayout extends PartnerCustomizationLayout {
     return PartnerConfigHelper.isGlifExpressiveEnabled(getContext())
         && Build.VERSION.SDK_INT >= VERSION_CODES.VANILLA_ICE_CREAM;
   }
+
+  /**
+   * Returns true only if the CONFIG_IS_REFINED_LAYOUT_ENABLED partner config is true AND
+   * isSinglePaneLayout() is true.
+   */
+  public boolean isSinglePaneLayoutRequired() {
+    PartnerConfigHelper partnerConfigHelper = PartnerConfigHelper.get(getContext());
+    // TODO: Clean up CONFIG_IS_REFINED_LAYOUT_ENABLED.
+    return partnerConfigHelper.isPartnerConfigAvailable(
+            PartnerConfig.CONFIG_IS_REFINED_LAYOUT_ENABLED)
+        && partnerConfigHelper.getBoolean(
+            getContext(), PartnerConfig.CONFIG_IS_REFINED_LAYOUT_ENABLED, false)
+        && isSinglePaneLayout();
+  }
+
+  /**
+   * Returns true if findManagedViewById(R.id.sud_landscape_content_area) is null, indicating the
+   * system resolved to a compact template.
+   */
+  @VisibleForTesting
+  boolean isSinglePaneLayout() {
+    return findManagedViewById(R.id.sud_landscape_content_area) == null;
+  }
 }

@@ -108,6 +108,7 @@ public class GlifListLayout extends GlifLayout {
     listMixin.onLayout();
     if (PartnerConfigHelper.isGlifExpressiveEnabled(getContext())) {
       initScrollingListener();
+      onScrolling(!canWholeViewsScrollDown().orElse(false));
     }
   }
 
