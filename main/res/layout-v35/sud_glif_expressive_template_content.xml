@@ -51,6 +51,8 @@
             android:scrollIndicators="?attr/sudScrollIndicators"
             android:clipChildren="?attr/sudClipChildren"
             android:clipToPadding="?attr/sudClipToPadding"
+            android:paddingTop="?attr/sudScrollViewPaddingTop"
+            android:layout_marginTop="?attr/sudScrollViewMarginTop"
             tools:ignore="UnusedAttribute">
 
             <LinearLayout
@@ -82,6 +84,15 @@
         </com.google.android.setupdesign.view.BottomScrollView>
 
         <include layout="@layout/sud_glif_floating_back_button" />
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:orientation="horizontal">
+            <include layout="@layout/sud_glif_floating_action_button" />
+            <include layout="@layout/sud_glif_floating_setup_progress_indicator" />
+        </LinearLayout>
+
     </FrameLayout>
 
     <ViewStub

@@ -31,12 +31,12 @@ import android.util.AttributeSet;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
 import android.view.Display;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.view.WindowMetrics;
 import android.widget.FrameLayout;
-import androidx.annotation.RequiresApi;
 import androidx.annotation.VisibleForTesting;
 import com.google.android.setupcompat.partnerconfig.PartnerConfig;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
@@ -74,7 +74,6 @@ public class IntrinsicSizeFrameLayout extends FrameLayout {
     init(context, attrs, 0);
   }
 
-  @RequiresApi(VERSION_CODES.HONEYCOMB)
   public IntrinsicSizeFrameLayout(Context context, AttributeSet attrs, int defStyleAttr) {
     super(context, attrs, defStyleAttr);
     init(context, attrs, defStyleAttr);
@@ -120,12 +119,25 @@ public class IntrinsicSizeFrameLayout extends FrameLayout {
       LOG.atInfo("CardViewIntrinsicPartnerConfig(" + intrinsicWidth + ", " + intrinsicHeight + ")");
     }
 
-    if (PartnerConfigHelper.shouldApplyModalDialog(context)) {
-      // Get the window's visible display frame.
-      getWindowVisibleDisplayFrame(windowVisibleDisplayRect);
+    updateModalDimensions();
+  }
+
+  private void updateModalDimensions() {
+    if (PartnerConfigHelper.shouldApplyModalDialog(getContext())) {
+      if (VERSION.SDK_INT >= VERSION_CODES.R) {
+        WindowManager windowManager = getContext().getSystemService(WindowManager.class);
+        if (windowManager != null) {
+          WindowMetrics windowMetrics = windowManager.getCurrentWindowMetrics();
+          windowVisibleDisplayRect.set(windowMetrics.getBounds());
+        }
+      } else {
+        // Get the window's visible display frame.
+        getWindowVisibleDisplayFrame(windowVisibleDisplayRect);
+      }
 
       // Clamp the dimensions to the supported range.
-      Point finalGoodSize = getFinalDimensions(intrinsicWidth, intrinsicHeight);
+      Point finalGoodSize =
+          getFinalDimensions(windowVisibleDisplayRect.width(), windowVisibleDisplayRect.height());
       intrinsicHeight = finalGoodSize.y;
       intrinsicWidth = finalGoodSize.x;
     }
@@ -142,6 +154,9 @@ public class IntrinsicSizeFrameLayout extends FrameLayout {
         params.height = ViewGroup.LayoutParams.MATCH_PARENT;
         setElevation(0.0f);
       }
+      if (PartnerConfigHelper.shouldApplyModalDialog(getContext())) {
+        setElevation(0.0f);
+      }
     }
     super.setLayoutParams(params);
   }
@@ -149,17 +164,32 @@ public class IntrinsicSizeFrameLayout extends FrameLayout {
   @Override
   protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
     if (PartnerConfigHelper.shouldApplyModalDialog(getContext())) {
-      heightMeasureSpec = MeasureSpec.makeMeasureSpec(intrinsicHeight, MeasureSpec.EXACTLY);
+      int measuredHeight = intrinsicHeight;
+      if (VERSION.SDK_INT >= VERSION_CODES.R && lastInsets != null) {
+        WindowManager windowManager = getContext().getSystemService(WindowManager.class);
+        WindowMetrics windowMetrics = windowManager.getCurrentWindowMetrics();
+
+        WindowInsets insets = (WindowInsets) lastInsets;
+        int availableHeight =
+            windowMetrics.getBounds().height()
+                - insets.getSystemWindowInsetTop()
+                - insets.getSystemWindowInsetBottom();
+        if (intrinsicHeight > availableHeight) {
+          measuredHeight = availableHeight;
+        }
+      }
+
+      heightMeasureSpec = MeasureSpec.makeMeasureSpec(measuredHeight, MeasureSpec.EXACTLY);
       widthMeasureSpec = MeasureSpec.makeMeasureSpec(intrinsicWidth, MeasureSpec.EXACTLY);
       super.onMeasure(widthMeasureSpec, heightMeasureSpec);
       return;
     }
-    int measureWidth;
 
-    // The the content may be truncated if the layout show in multi-window mode or two pane mode,
+    // The content may be truncated if the layout show in multi-window mode or two pane mode,
     // because the given width is fixed size which based on the display to compute. So the width
     // the content may be truncated. Make the layout width align window while window width smaller
     // than display size.
+    int measureWidth;
     if (isWindowSizeSmallerThanDisplaySize()) {
       getWindowVisibleDisplayFrame(windowVisibleDisplayRect);
 
@@ -222,6 +252,7 @@ public class IntrinsicSizeFrameLayout extends FrameLayout {
     if (PartnerConfigHelper.shouldApplyModalDialog(getContext())) {
       // Set the radius of the card view to 16dp and the background color.
       setBackgroundResource(R.drawable.corner);
+      setClipToOutline(true);
     }
     if (Build.VERSION.SDK_INT >= VERSION_CODES.LOLLIPOP) {
       if (lastInsets == null) {
@@ -238,30 +269,32 @@ public class IntrinsicSizeFrameLayout extends FrameLayout {
             ? applyEdgeToEdge(insets)
             : insets;
     lastInsets = insets;
+    updateModalDimensions();
     return super.onApplyWindowInsets(insets);
   }
 
   private boolean shouldApplyEdgeToEdge(int windowInsetBottom) {
     boolean glifExpressiveEnabled = PartnerConfigHelper.isGlifExpressiveEnabled(getContext());
     boolean isAtLeastLollipop = VERSION.SDK_INT >= VERSION_CODES.LOLLIPOP;
+    boolean isModalDialog = PartnerConfigHelper.shouldApplyModalDialog(getContext());
     LOG.atInfo(
         String.format(
             Locale.US,
             "Apply edge to edge, glifExpressiveEnabled: %s, isAtLeastLollipop: %s,"
-                + " windowInsetBottom: %d",
+                + " windowInsetBottom: %d,  isModalDialog: %s",
             glifExpressiveEnabled,
             isAtLeastLollipop,
-            windowInsetBottom));
-    return glifExpressiveEnabled && isAtLeastLollipop && windowInsetBottom > 0;
+            windowInsetBottom,
+            isModalDialog));
+    return glifExpressiveEnabled && isAtLeastLollipop && windowInsetBottom >= 0 && !isModalDialog;
   }
 
   @SuppressLint("NewApi")
   private WindowInsets applyEdgeToEdge(WindowInsets insets) {
-    return insets.replaceSystemWindowInsets(
-        0,
-        insets.getSystemWindowInsetTop(),
-        0,
-        findViewById(R.id.suc_intrinsic_size_layout).getPaddingBottom());
+    View view = findViewById(R.id.suc_intrinsic_size_layout);
+    int paddingBottom = view != null ? view.getPaddingBottom() : 0;
+    LOG.atDebug("applyEdgeToEdge, paddingBottom: " + paddingBottom);
+    return insets.replaceSystemWindowInsets(0, insets.getSystemWindowInsetTop(), 0, paddingBottom);
   }
 
   /**
@@ -307,20 +340,9 @@ public class IntrinsicSizeFrameLayout extends FrameLayout {
         convertDpToPixel(
             getContext().getResources().getInteger(R.integer.modal_dialog_max_smallest_edge_dp));
 
-    int finalLargestEdge = largestEdgePx;
-    int finalSmallestEdge = smallestEdgePx;
-
-    // If the longest edge is smaller than our minimum, scale it up to the minimum size.
-    if (largestEdgePx < minLargestEdgePx) {
-      finalLargestEdge = (int) minLargestEdgePx;
-      finalSmallestEdge = (int) minSmallestEdgePx;
-    }
-
-    // If the longest edge is larger than our maximum, scale it down to the maximum size.
-    if (largestEdgePx > maxLargestEdgePx) {
-      finalLargestEdge = (int) maxLargestEdgePx;
-      finalSmallestEdge = (int) maxSmallestEdgePx;
-    }
+    int finalLargestEdge = max((int) minLargestEdgePx, min(largestEdgePx, (int) maxLargestEdgePx));
+    int finalSmallestEdge =
+        max((int) minSmallestEdgePx, min(smallestEdgePx, (int) maxSmallestEdgePx));
 
     return new Point(finalLargestEdge, finalSmallestEdge);
   }

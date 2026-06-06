@@ -27,6 +27,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.LinearLayout;
+import com.google.android.material.focus.FocusRingDrawable;
 import com.google.android.setupcompat.partnerconfig.PartnerConfig;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupdesign.R;
@@ -214,6 +215,13 @@ public class ItemAdapter extends BaseAdapter implements ItemHierarchy.Observer {
             bottomCornerRadius,
             bottomCornerRadius
           });
+      if (PartnerConfigHelper.isSuwUseFocusRingThemeEnabled(convertView.getContext())) {
+        FocusRingDrawable focusRingDrawable = FocusRingDrawable.findAndMutate(clickDrawable);
+        if (focusRingDrawable != null) {
+          focusRingDrawable.setDrawable(background);
+          var unused = focusRingDrawable.updateFocusRingShapeAppearanceFromWrappedDrawable();
+        }
+      }
       final Drawable[] layers = {background, clickDrawable};
       convertView.setBackgroundDrawable(new LayerDrawable(layers));
     }
@@ -244,6 +252,7 @@ public class ItemAdapter extends BaseAdapter implements ItemHierarchy.Observer {
         convertView = linearLayout.getChildAt(0);
       }
       updateBackground(convertView, position);
+      setFocusIndicatorShapeForItem(item, position);
       item.onBindView(convertView);
       updateMargin(convertView);
       return linearLayout;
@@ -255,6 +264,21 @@ public class ItemAdapter extends BaseAdapter implements ItemHierarchy.Observer {
       }
       item.onBindView(convertView);
       return convertView;
+    }
+  }
+
+  private void setFocusIndicatorShapeForItem(IItem item, int position) {
+    if (item instanceof Item) {
+      if (isFirstItemOfGroup(position) && isLastItemOfGroup(position)) {
+        ((Item) item).setFocusIndicatorShape(ItemStyler.FocusIndicatorShape.ROUNDED_RECTANGLE);
+      } else if (isFirstItemOfGroup(position)) {
+        ((Item) item).setFocusIndicatorShape(ItemStyler.FocusIndicatorShape.TOP_ROUNDED_RECTANGLE);
+      } else if (isLastItemOfGroup(position)) {
+        ((Item) item)
+            .setFocusIndicatorShape(ItemStyler.FocusIndicatorShape.BOTTOM_ROUNDED_RECTANGLE);
+      } else {
+        ((Item) item).setFocusIndicatorShape(ItemStyler.FocusIndicatorShape.RECTANGLE);
+      }
     }
   }
 

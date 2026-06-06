@@ -108,7 +108,9 @@
         <item name="sudBulletPointSummaryStyle">?attr/sudItemSummaryStyle</item>
         <item name="sudPromoItemBackground">@drawable/sud_item_background</item>
         <item name="sudPromoItemContainerStyle">@style/SudPromoItemContainer</item>
-        <item name="sudPromoCardIconBackgroundColor">@color/sud_system_secondary_fixed_dim_light</item>
+        <item name="sudPromoCardIconBackgroundColor">@android:color/transparent</item>
+        <item name="sudPromoItemIconTintColor">@android:color/transparent</item>
+        <item name="sudPromoItemIconContainerBackground">@drawable/sud_item_background</item>
         <item name="sudPromoItemIconContainerStyle">@style/SudPromoItemIconContainer</item>
         <item name="sudPromoItemTitleStyle">@style/SudPromoItemTitle</item>
         <item name="sudPromoItemSummaryStyle">@style/SudPromoItemSummary</item>
@@ -124,10 +126,10 @@
         <item name="sudTextAppearanceBulletPoint">@style/TextAppearance.SudBulletPoint</item>
         <item name="sudClipChildren">true</item>
         <item name="sudClipToPadding">true</item>
-        <item name="sudRecyclerViewPaddingTop">0dp</item>
-        <item name="sudRecyclerViewMarginTop">0dp</item>
-        <item name="sudRecyclerViewPaddingBottom">0dp</item>
-        <item name="sudRecyclerViewMarginBottom">0dp</item>
+        <item name="sudScrollViewPaddingTop">0dp</item>
+        <item name="sudScrollViewMarginTop">0dp</item>
+        <item name="sudScrollViewPaddingBottom">0dp</item>
+        <item name="sudScrollViewMarginBottom">0dp</item>
     </style>
 
     <style name="SudThemeMaterial.Light" parent="Theme.AppCompat.Light.NoActionBar">
@@ -219,7 +221,9 @@
         <item name="sudBulletPointSummaryStyle">?attr/sudItemSummaryStyle</item>
         <item name="sudPromoItemBackground">@drawable/sud_item_background</item>
         <item name="sudPromoItemContainerStyle">@style/SudPromoItemContainer</item>
-        <item name="sudPromoCardIconBackgroundColor">@color/sud_system_secondary_fixed_dim_light</item>
+        <item name="sudPromoCardIconBackgroundColor">@android:color/transparent</item>
+        <item name="sudPromoItemIconTintColor">@android:color/transparent</item>
+        <item name="sudPromoItemIconContainerBackground">@drawable/sud_item_background</item>
         <item name="sudPromoItemIconContainerStyle">@style/SudPromoItemIconContainer</item>
         <item name="sudPromoItemTitleStyle">@style/SudPromoItemTitle</item>
         <item name="sudPromoItemSummaryStyle">@style/SudPromoItemSummary</item>
@@ -235,10 +239,10 @@
         <item name="sudTextAppearanceBulletPoint">@style/TextAppearance.SudBulletPoint</item>
         <item name="sudClipChildren">true</item>
         <item name="sudClipToPadding">true</item>
-        <item name="sudRecyclerViewPaddingTop">0dp</item>
-        <item name="sudRecyclerViewMarginTop">0dp</item>
-        <item name="sudRecyclerViewPaddingBottom">0dp</item>
-        <item name="sudRecyclerViewMarginBottom">0dp</item>
+        <item name="sudScrollViewPaddingTop">0dp</item>
+        <item name="sudScrollViewMarginTop">0dp</item>
+        <item name="sudScrollViewPaddingBottom">0dp</item>
+        <item name="sudScrollViewMarginBottom">0dp</item>
     </style>
 
     <style name="SudBaseThemeGlif" parent="Theme.AppCompat.NoActionBar">
@@ -307,6 +311,7 @@
         <item name="sudMarginStart">@dimen/sud_glif_margin_start</item>
         <item name="sudMarginEnd">@dimen/sud_glif_margin_end</item>
         <item name="sudBackButtonMarginStart">?attr/sudMarginStart</item>
+        <item name="sudSetupProgressIndicatorMarginEnd">?attr/sudMarginEnd</item>
         <item name="sudScrollIndicators">bottom</item>
         <item name="sudScrollBarThumb">@drawable/sud_scroll_bar_dark</item>
         <item name="textAppearanceListItem">@style/TextAppearance.SudGlifItemTitle</item>
@@ -332,6 +337,7 @@
         <item name="sucFooterBarButtonTextSize">@dimen/sud_glif_footer_button_text_size</item>
         <item name="sucFooterButtonTextLineSpacingExtra">@dimen/sud_glif_footer_button_line_spacing_extra</item>
         <item name="sucFooterBarButtonOutlinedColor">@color/sud_system_outline_variant_dark</item>
+        <item name="sucFooterBarLandMiddleHorizontalSpacing">@dimen/sud_glif_land_middle_horizontal_spacing</item>
         <item name="sudContentIllustrationMaxWidth">@dimen/sud_content_illustration_max_width</item>
         <item name="sudContentIllustrationMaxHeight">@dimen/sud_content_illustration_max_height</item>
         <item name="sudContentIllustrationPaddingTop">@dimen/sud_content_illustration_padding_vertical</item>
@@ -391,7 +397,9 @@
         <item name="sudCardTitleStyle">@style/SudCardTitleStyle</item>
         <item name="sudPromoItemBackground">@drawable/sud_item_background</item>
         <item name="sudPromoItemContainerStyle">@style/SudPromoItemContainer</item>
-        <item name="sudPromoCardIconBackgroundColor">@color/sud_system_secondary_fixed_dim_light</item>
+        <item name="sudPromoCardIconBackgroundColor">@color/sud_glif_color_secondary_container_dark</item>
+        <item name="sudPromoItemIconTintColor">@android:color/transparent</item>
+        <item name="sudPromoItemIconContainerBackground">@drawable/sud_item_background</item>
         <item name="sudPromoItemIconContainerStyle">@style/SudPromoItemIconContainer</item>
         <item name="sudPromoItemTitleStyle">@style/SudPromoItemTitle</item>
         <item name="sudPromoItemSummaryStyle">@style/SudPromoItemSummary</item>
@@ -403,10 +411,10 @@
         <item name="sudTextAppearanceBulletPoint">@style/TextAppearance.SudBulletPoint</item>
         <item name="sudClipChildren">true</item>
         <item name="sudClipToPadding">true</item>
-        <item name="sudRecyclerViewPaddingTop">0dp</item>
-        <item name="sudRecyclerViewMarginTop">0dp</item>
-        <item name="sudRecyclerViewPaddingBottom">0dp</item>
-        <item name="sudRecyclerViewMarginBottom">0dp</item>
+        <item name="sudScrollViewPaddingTop">0dp</item>
+        <item name="sudScrollViewMarginTop">0dp</item>
+        <item name="sudScrollViewPaddingBottom">0dp</item>
+        <item name="sudScrollViewMarginBottom">0dp</item>
     </style>
     <style name="SudThemeGlif" parent="SudBaseThemeGlif"/>
 
@@ -476,6 +484,7 @@
         <item name="sudMarginStart">@dimen/sud_glif_margin_start</item>
         <item name="sudMarginEnd">@dimen/sud_glif_margin_end</item>
         <item name="sudBackButtonMarginStart">?attr/sudMarginStart</item>
+        <item name="sudSetupProgressIndicatorMarginEnd">?attr/sudMarginEnd</item>
         <item name="sudScrollIndicators">bottom</item>
         <item name="sudScrollBarThumb">@drawable/sud_scroll_bar_light</item>
         <item name="textAppearanceListItem">@style/TextAppearance.SudGlifItemTitle</item>
@@ -501,6 +510,7 @@
         <item name="sucFooterBarButtonTextSize">@dimen/sud_glif_footer_button_text_size</item>
         <item name="sucFooterButtonTextLineSpacingExtra">@dimen/sud_glif_footer_button_line_spacing_extra</item>
         <item name="sucFooterBarButtonOutlinedColor">@color/sud_system_outline_variant_light</item>
+        <item name="sucFooterBarLandMiddleHorizontalSpacing">@dimen/sud_glif_land_middle_horizontal_spacing</item>
         <item name="sudContentIllustrationMaxWidth">@dimen/sud_content_illustration_max_width</item>
         <item name="sudContentIllustrationMaxHeight">@dimen/sud_content_illustration_max_height</item>
         <item name="sudContentIllustrationPaddingTop">@dimen/sud_content_illustration_padding_vertical</item>
@@ -560,7 +570,9 @@
         <item name="sudCardTitleStyle">@style/SudCardTitleStyle</item>
         <item name="sudPromoItemBackground">@drawable/sud_item_background</item>
         <item name="sudPromoItemContainerStyle">@style/SudPromoItemContainer</item>
-        <item name="sudPromoCardIconBackgroundColor">@color/sud_system_secondary_fixed_dim_light</item>
+        <item name="sudPromoCardIconBackgroundColor">@color/sud_glif_color_secondary_container_light</item>
+        <item name="sudPromoItemIconTintColor">@android:color/transparent</item>
+        <item name="sudPromoItemIconContainerBackground">@drawable/sud_item_background</item>
         <item name="sudPromoItemIconContainerStyle">@style/SudPromoItemIconContainer</item>
         <item name="sudPromoItemTitleStyle">@style/SudPromoItemTitle</item>
         <item name="sudPromoItemSummaryStyle">@style/SudPromoItemSummary</item>
@@ -572,10 +584,10 @@
         <item name="sudTextAppearanceBulletPoint">@style/TextAppearance.SudBulletPoint</item>
         <item name="sudClipChildren">true</item>
         <item name="sudClipToPadding">true</item>
-        <item name="sudRecyclerViewPaddingTop">0dp</item>
-        <item name="sudRecyclerViewMarginTop">0dp</item>
-        <item name="sudRecyclerViewPaddingBottom">0dp</item>
-        <item name="sudRecyclerViewMarginBottom">0dp</item>
+        <item name="sudScrollViewPaddingTop">0dp</item>
+        <item name="sudScrollViewMarginTop">0dp</item>
+        <item name="sudScrollViewPaddingBottom">0dp</item>
+        <item name="sudScrollViewMarginBottom">0dp</item>
     </style>
     <style name="SudThemeGlif.Light" parent="SudBaseThemeGlif.Light"/>
 
@@ -679,6 +691,11 @@
         <item name="sudItemContainerStyle">@style/SudItemContainerMaterialYou</item>
         <item name="sudNonActionableItemContainerStyle">@style/SudItemContainerMaterialYou</item>
         <item name="sudIllustrationItemContainerStyle">@style/SudItemContainerMaterialYou.IllustrationItem</item>
+        <item name="sudItemBackground">@drawable/sud_item_background</item>
+        <item name="sudItemBackgroundFirst">@drawable/sud_item_background_first</item>
+        <item name="sudItemBackgroundLast">@drawable/sud_item_background_last</item>
+        <item name="sudItemBackgroundSingle">@drawable/sud_item_background_single</item>
+        <item name="sudItemBackgroundColor">@color/sud_system_surface_container_lowest_dark</item>
         <item name="sudItemPaddingTop">@dimen/sud_items_padding_top_material_you</item>
         <item name="sudItemPaddingBottom">@dimen/sud_items_padding_bottom_material_you</item>
         <item name="sudItemTitleStyle">@style/SudItemTitleMaterialYou</item>
@@ -688,6 +705,8 @@
         <item name="sudItemDescriptionTitleStyle">@style/SudItemTitleMaterialYou</item>
         <item name="sudItemDescriptionStyle">@style/SudItemContainerMaterialYou.Description</item>
         <item name="sudItemVerboseTitleStyle">@style/SudMaterialYouItemTitle.Verbose</item>
+        <item name="sudPromoItemIconContainerBackground">@drawable/sud_promo_card_icon_background</item>
+        <item name="sudPromoItemIconTintColor">@color/sud_glif_color_on_secondary_container_dark</item>
         <item name="alertDialogTheme">@style/SudMaterialYouAlertDialogThemeCompat</item>
         <item name="android:alertDialogTheme">@style/SudMaterialYouAlertDialogTheme</item>
     </style>
@@ -723,6 +742,11 @@
         <item name="sudItemContainerStyle">@style/SudItemContainerMaterialYou</item>
         <item name="sudNonActionableItemContainerStyle">@style/SudItemContainerMaterialYou</item>
         <item name="sudIllustrationItemContainerStyle">@style/SudItemContainerMaterialYou.IllustrationItem</item>
+        <item name="sudItemBackground">@drawable/sud_item_background</item>
+        <item name="sudItemBackgroundFirst">@drawable/sud_item_background_first</item>
+        <item name="sudItemBackgroundLast">@drawable/sud_item_background_last</item>
+        <item name="sudItemBackgroundSingle">@drawable/sud_item_background_single</item>
+        <item name="sudItemBackgroundColor">@color/sud_system_surface_container_lowest_light</item>
         <item name="sudItemPaddingTop">@dimen/sud_items_padding_top_material_you</item>
         <item name="sudItemPaddingBottom">@dimen/sud_items_padding_bottom_material_you</item>
         <item name="sudItemTitleStyle">@style/SudItemTitleMaterialYou</item>
@@ -732,6 +756,8 @@
         <item name="sudItemDescriptionTitleStyle">@style/SudItemTitleMaterialYou</item>
         <item name="sudItemDescriptionStyle">@style/SudItemContainerMaterialYou.Description</item>
         <item name="sudItemVerboseTitleStyle">@style/SudMaterialYouItemTitle.Verbose</item>
+        <item name="sudPromoItemIconContainerBackground">@drawable/sud_promo_card_icon_background</item>
+        <item name="sudPromoItemIconTintColor">@color/sud_glif_color_on_secondary_container_light</item>
         <item name="alertDialogTheme">@style/SudMaterialYouAlertDialogThemeCompat.Light</item>
         <item name="android:alertDialogTheme">@style/SudMaterialYouAlertDialogTheme.Light</item>
     </style>
@@ -844,6 +870,7 @@
         <item name="sudMarginStart">@dimen/sud_glif_expressive_margin_start</item>
         <item name="sudMarginEnd">@dimen/sud_glif_expressive_margin_end</item>
         <item name="sudBackButtonMarginStart">@dimen/sud_glif_expressive_back_button_margin_start</item>
+        <item name="sudSetupProgressIndicatorMarginEnd">@dimen/sud_glif_expressive_setup_progress_indicator_margin_end</item>
         <item name="sudGlifContentPaddingTop">@dimen/sud_glif_expressive_content_padding_top</item>
         <item name="sucFooterButtonPaddingStart">@dimen/sud_glif_expressive_button_padding</item>
         <item name="sucFooterButtonPaddingEnd">@dimen/sud_glif_expressive_button_padding</item>
@@ -897,6 +924,7 @@
         <item name="sucFooterButtonTextLineSpacingExtra">@dimen/sud_glif_expressive_footer_button_text_line_spacing_extra</item>
         <item name="sucFooterBarButtonOutlinedColor">@color/sud_system_outline_variant_dark</item>
         <item name="sucGlifExpressiveStyleEnabled">true</item>
+        <item name="sucFooterBarLandMiddleHorizontalSpacing">@dimen/sud_glif_expressive_land_middle_horizontal_spacing</item>
         <item name="sudItemIconContainerStyle">@style/SudExpressiveItemIconContainer</item>
         <item name="textAppearanceListItem">@style/TextAppearance.SudExpressiveItemTitle</item>
         <item name="textAppearanceListItemSmall">@style/TextAppearance.SudExpressiveItemSummary</item>
@@ -914,8 +942,10 @@
         <item name="sudPromoItemContainerStyle">@style/SudPromoItemContainer</item>
         <item name="sudPromoItemBackground">@drawable/sud_item_background</item>
         <item name="sudPromoCardIconBackgroundColor">@color/sud_system_secondary_fixed_dim_dark</item>
+        <item name="sudPromoItemIconTintColor">@color/sud_system_on_secondary_fixed_variant_dark</item>
+        <item name="sudPromoItemIconContainerBackground">@drawable/sud_promo_card_icon_background</item>
         <item name="sudPromoItemIconContainerStyle">@style/SudPromoItemIconContainer</item>
-        <item name="sudPromoItemTitleStyle">@style/SudPromoItemTitle</item>
+        <item name="sudPromoItemTitleStyle">@style/SudPromoItemTitleExpressive</item>
         <item name="sudPromoItemSummaryStyle">@style/SudPromoItemSummary</item>
         <item name="sudItemIconStyle">@style/SudExpressiveItemIcon</item>
         <item name="sudCameraPreviewStyle">@style/SudExpressiveCameraPreview</item>
@@ -926,10 +956,10 @@
         <item name="sudClipChildren">false</item>
         <item name="sudClipToPadding">false</item>
         <item name="sudGlifAccountAvatarStyle">@style/SudGlifAccountAvatarExpressive</item>
-        <item name="sudRecyclerViewPaddingTop">@dimen/sud_glif_expressive_recycler_view_padding_top</item>
-        <item name="sudRecyclerViewMarginTop">@dimen/sud_glif_expressive_recycler_view_margin_top</item>
-        <item name="sudRecyclerViewPaddingBottom">@dimen/sud_glif_expressive_recycler_view_padding_bottom</item>
-        <item name="sudRecyclerViewMarginBottom">@dimen/sud_glif_expressive_recycler_view_margin_bottom</item>
+        <item name="sudScrollViewPaddingTop">@dimen/sud_glif_expressive_scroll_view_padding_top</item>
+        <item name="sudScrollViewMarginTop">@dimen/sud_glif_expressive_scroll_view_margin_top</item>
+        <item name="sudScrollViewPaddingBottom">@dimen/sud_glif_expressive_scroll_view_padding_bottom</item>
+        <item name="sudScrollViewMarginBottom">@dimen/sud_glif_expressive_scroll_view_margin_bottom</item>
     </style>
 
     <style name="SudBaseThemeGlifExpressive.Light" parent="Theme.Material3.DynamicColors.Light.NoActionBar">
@@ -1039,6 +1069,7 @@
         <item name="sudMarginStart">@dimen/sud_glif_expressive_margin_start</item>
         <item name="sudMarginEnd">@dimen/sud_glif_expressive_margin_end</item>
         <item name="sudBackButtonMarginStart">@dimen/sud_glif_expressive_back_button_margin_start</item>
+        <item name="sudSetupProgressIndicatorMarginEnd">@dimen/sud_glif_expressive_setup_progress_indicator_margin_end</item>
         <item name="sucFooterButtonPaddingStart">@dimen/sud_glif_expressive_button_padding</item>
         <item name="sucFooterButtonPaddingEnd">@dimen/sud_glif_expressive_button_padding</item>
         <item name="sucGlifIconMarginTop">@dimen/sud_glif_expressive_icon_margin_top</item>
@@ -1086,6 +1117,7 @@
         <item name="sucFooterButtonTextLineSpacingExtra">@dimen/sud_glif_expressive_footer_button_text_line_spacing_extra</item>
         <item name="sucFooterBarButtonOutlinedColor">@color/sud_system_outline_variant_light</item>
         <item name="sucGlifExpressiveStyleEnabled">true</item>
+        <item name="sucFooterBarLandMiddleHorizontalSpacing">@dimen/sud_glif_expressive_land_middle_horizontal_spacing</item>
         <item name="sudBulletPointIconContainerStyle">@style/sudBulletPointIconContainer</item>
         <item name="sudAdditionalBodyTextStyle">@style/SudAdditionalBodyTextExpressive</item>
         <item name="sudBulletPointContainerStyle">@style/sudBulletPointContainer</item>
@@ -1109,8 +1141,10 @@
         <item name="sudPromoItemBackground">@drawable/sud_item_background</item>
         <item name="sudPromoItemContainerStyle">@style/SudPromoItemContainer</item>
         <item name="sudPromoCardIconBackgroundColor">@color/sud_system_secondary_fixed_dim_light</item>
+        <item name="sudPromoItemIconTintColor">@color/sud_system_on_secondary_fixed_variant_light</item>
+        <item name="sudPromoItemIconContainerBackground">@drawable/sud_promo_card_icon_background</item>
         <item name="sudPromoItemIconContainerStyle">@style/SudPromoItemIconContainer</item>
-        <item name="sudPromoItemTitleStyle">@style/SudPromoItemTitle</item>
+        <item name="sudPromoItemTitleStyle">@style/SudPromoItemTitleExpressive</item>
         <item name="sudPromoItemSummaryStyle">@style/SudPromoItemSummary</item>
         <item name="sudItemIconStyle">@style/SudExpressiveItemIcon</item>
         <item name="sudCameraPreviewStyle">@style/SudExpressiveCameraPreview</item>
@@ -1121,20 +1155,18 @@
         <item name="sudClipChildren">false</item>
         <item name="sudClipToPadding">false</item>
         <item name="sudGlifAccountAvatarStyle">@style/SudGlifAccountAvatarExpressive</item>
-        <item name="sudRecyclerViewPaddingTop">@dimen/sud_glif_expressive_recycler_view_padding_top</item>
-        <item name="sudRecyclerViewMarginTop">@dimen/sud_glif_expressive_recycler_view_margin_top</item>
-        <item name="sudRecyclerViewPaddingBottom">@dimen/sud_glif_expressive_recycler_view_padding_bottom</item>
-        <item name="sudRecyclerViewMarginBottom">@dimen/sud_glif_expressive_recycler_view_margin_bottom</item>
+        <item name="sudScrollViewPaddingTop">@dimen/sud_glif_expressive_scroll_view_padding_top</item>
+        <item name="sudScrollViewMarginTop">@dimen/sud_glif_expressive_scroll_view_margin_top</item>
+        <item name="sudScrollViewPaddingBottom">@dimen/sud_glif_expressive_scroll_view_padding_bottom</item>
+        <item name="sudScrollViewMarginBottom">@dimen/sud_glif_expressive_scroll_view_margin_bottom</item>
     </style>
 
     <style name="SudThemeGlifExpressive" parent="SudBaseThemeGlifExpressive" />
     <style name="SudThemeGlifExpressive.Light" parent="SudBaseThemeGlifExpressive.Light" />
 
-    <style name="SudThemeModalGlifExpressive" parent="SudBaseThemeGlifExpressive">
+    <style name="SudThemeModalGlifExpressive" parent="SudThemeGlifExpressive">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowShowWallpaper">true</item>
-        <item name="android:windowBlurBehindEnabled" tools:ignore="NewApi">true</item>
-        <item name="android:windowBlurBehindRadius" tools:ignore="NewApi">34dp</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowContentOverlay">@null</item>
         <item name="android:windowNoTitle">true</item>
@@ -1142,16 +1174,14 @@
         <item name="android:colorBackground">@android:color/transparent</item>
     </style>
 
-    <style name="SudThemeModalGlifExpressive.Light" parent="SudBaseThemeGlifExpressive.Light">
+    <style name="SudThemeModalGlifExpressive.Light" parent="SudThemeGlifExpressive.Light">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowShowWallpaper">true</item>
-        <item name="android:windowBlurBehindEnabled" tools:ignore="NewApi">true</item>
-        <item name="android:windowBlurBehindRadius" tools:ignore="NewApi">34dp</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowContentOverlay">@null</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:backgroundDimEnabled">false</item>
-        <item name="android:colorBackground"> @android:color/transparent</item>
+        <item name="android:colorBackground">@android:color/transparent</item>
     </style>
 
     <style name="SudThemeModalGlifExpressive.DayNight" parent="SudThemeModalGlifExpressive.Light" />
@@ -1587,7 +1617,7 @@
         <item name="android:minHeight">@dimen/sud_items_min_height_material_you</item>
     </style>
     <style name="SudPromoItemIconContainer">
-        <item name="android:background">@drawable/sud_promo_card_icon_background</item>
+        <item name="android:background">?attr/sudPromoItemIconContainerBackground</item>
         <item name="android:paddingBottom">@dimen/sud_glif_expressive_promo_card_icon_padding</item>
         <item name="android:paddingEnd" tools:ignore="NewApi">@dimen/sud_glif_expressive_promo_card_icon_padding</item>
         <item name="android:paddingLeft">@dimen/sud_glif_expressive_promo_card_icon_padding</item>
@@ -1601,6 +1631,11 @@
         <item name="android:textAppearance">?attr/textAppearanceListItem</item>
         <item name="android:layout_marginBottom">@dimen/sud_items_summary_margin_top</item>
         <item name="android:lineHeight" tools:targetApi="28">@dimen/sud_glif_promo_card_title_line_height</item>
+        <item name="android:textFontWeight" tools:targetApi="28">400</item>
+        <item name="fontFamily">Roboto</item>
+        <item name="android:fontFamily">Roboto</item>
+    </style>
+    <style name="SudPromoItemTitleExpressive" parent="SudPromoItemTitle">
         <item name="android:textFontWeight" tools:targetApi="28">500</item>
         <item name="fontFamily">google-sans-flex</item>
         <item name="android:fontFamily">google-sans-flex</item>
@@ -1691,6 +1726,7 @@
     <style name="SudItemRadioButton">
         <item name="android:paddingEnd">@dimen/sud_items_radio_button_padding_end</item>
         <item name="android:paddingRight">@dimen/sud_items_radio_button_padding_end</item>
+        <item name="android:minHeight">@dimen/sud_items_radio_button_min_height</item>
     </style>
 
     <!-- the expressive style for Item Radio button wiil provided by the material theme-->
@@ -1741,6 +1777,7 @@
     <style name="SudItemTitle.SectionHeader" parent="SudItemTitle">
         <item name="android:textSize">14sp</item>
         <item name="android:fontFamily">@string/sudFontSecondaryMedium</item>
+        <item name="android:accessibilityHeading" tools:targetApi="p">true</item>
     </style>
 
     <style name="SudExpressiveItemTitle.SectionHeader" parent="SudItemTitle">
@@ -1751,6 +1788,7 @@
         <item name="android:fontFamily">google-sans-flex</item>
         <item name="fontVariationSettings">\'CRSV\' 0, \'FILL\' 0, \'GRAD\' 0, \'HEXP\' 0, \'ROND\' 100, \'opsz\' 16, \'slnt\' 0, \'wdth\' 100, \'wght\' 500</item>
         <item name="android:fontVariationSettings" tools:targetApi="28">\'CRSV\' 0, \'FILL\' 0, \'GRAD\' 0, \'HEXP\' 0, \'ROND\' 100, \'opsz\' 16, \'slnt\' 0, \'wdth\' 100, \'wght\' 500</item>
+        <item name="android:accessibilityHeading" tools:targetApi="p">true</item>
     </style>
 
     <style name="SudSwitchStyle">
@@ -1958,6 +1996,36 @@
         <item name="android:layout_marginTop">@dimen/sud_glif_expressive_back_button_margin_top</item>
     </style>
 
+    <style name="SudGlifSetupProgressContainer">
+        <item name="android:layout_marginEnd" tools:ignore="NewApi">?attr/sudSetupProgressIndicatorMarginEnd</item>
+        <item name="android:layout_marginTop">@dimen/sud_glif_expressive_back_button_margin_top</item>
+    </style>
+
+    <style name="SudGlifActionButtonContainer">
+        <item name="android:layout_marginEnd" tools:ignore="NewApi">?attr/sudMarginEnd</item>
+        <item name="android:layout_marginTop">@dimen/sud_glif_expressive_back_button_margin_top</item>
+    </style>
+
+     <!-- Theme Overlay for the Dialog Window -->
+    <style name="SudThemeOverlay.BottomSheetDialog.Rounded" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/SudWidget.BottomSheet.Modal.Rounded</item>
+    </style>
+
+    <!-- Style for the BottomSheet Behavior/View -->
+    <style name="SudWidget.BottomSheet.Modal.Rounded" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="shapeAppearance">@style/SudShapeAppearance.BottomSheet.Rounded</item>
+        <item name="backgroundTint">@color/sud_color_surface_container</item>
+    </style>
+
+    <!-- Shape Appearance for the rounded corners -->
+    <style name="SudShapeAppearance.BottomSheet.Rounded" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">28dp</item>
+        <item name="cornerSizeTopRight">28dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+
     <style name="TextAppearance.SudGlifBody" parent="android:TextAppearance">
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">?android:attr/textColorPrimary</item>
@@ -2038,6 +2106,7 @@
     </style>
 
     <style name="sudInfoFooterIconExpressive" parent="sudInfoFooterIcon">
+        <item name="android:tint">@color/sud_on_surface_variant</item>
         <item name="android:layout_width">@dimen/sud_glif_expressive_info_footer_icon_size</item>
         <item name="android:layout_height">@dimen/sud_glif_expressive_info_footer_icon_size</item>
         <item name="android:layout_marginBottom">@dimen/sud_info_footer_icon_padding_bottom</item>
@@ -2051,6 +2120,7 @@
     </style>
 
    <style name="sudInfoFooterTitleExpressive" parent="sudInfoFooterTitle">
+        <item name="android:textColor">@color/sud_on_surface_variant</item>
         <item name="android:fontFamily">@string/sudFontExpressive</item>
     </style>
 
@@ -2126,6 +2196,8 @@
 
     <style name="SudGlifExpressiveDialogTheme" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="android:fontFamily">@string/sudGlifExpressiveDialogFontFamily</item>
+        <item name="buttonBarPositiveButtonStyle">@style/SudDialogMaterialButton.Primary</item>
+        <item name="buttonBarNegativeButtonStyle">@style/SudDialogMaterialButton.Secondary</item>
     </style>
 
     <style name="SudMaterialYouAlertDialogTheme.DayNight" parent="SudMaterialYouAlertDialogTheme.Light"/>
@@ -2142,6 +2214,65 @@
         <item name="colorAccent">@color/sud_color_accent_glif_v3_light</item>
         <item name="dialogCornerRadius">@dimen/sud_glif_alert_dialog_corner_radius</item>
         <item name="android:windowBackground">@drawable/sud_dialog_background_light</item>
+    </style>
+
+    <style name="SudDialogMaterialButton.Primary" parent="Widget.Material3.Button">
+        <!-- This style can be applied to a button either as a "style" in XML, or as a theme in
+             ContextThemeWrapper. These self-referencing attributes make sure this is applied as
+             both to the button. -->
+        <item name="android:buttonStyle">@style/SudDialogMaterialButton.Primary</item>
+        <item name="android:theme">@style/SudDialogMaterialButton.Primary</item>
+
+        <!-- Values used in styles -->
+        <item name="android:fontFamily">@string/sudExpressiveButtonFontFamily</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:layout_marginStart">@dimen/sud_glif_expressive_alert_dialog_button_margin_start</item>
+        <item name="android:layout_marginLeft">@dimen/sud_glif_expressive_alert_dialog_button_margin_start</item>
+        <item name="android:textAllCaps">?attr/sudButtonAllCaps</item>
+        <item name="android:stateListAnimator" tools:ignore="NewApi">@null</item>
+        <item name="android:textFontWeight" tools:targetApi="p">@integer/sud_glif_expressive_alert_dialog_button_font_weight</item>
+        <item name="android:minHeight">@dimen/sud_glif_expressive_alert_dialog_button_min_height</item>
+        <item name="android:insetTop">@dimen/sud_glif_expressive_alert_dialog_button_inset_top</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart" tools:ignore="NewApi">@dimen/sud_glif_expressive_alert_dialog_button_padding_horizontal</item>
+        <item name="android:paddingLeft">@dimen/sud_glif_expressive_alert_dialog_button_padding_horizontal</item>
+        <item name="android:paddingEnd" tools:ignore="NewApi">@dimen/sud_glif_expressive_alert_dialog_button_padding_horizontal</item>
+        <item name="android:paddingRight">@dimen/sud_glif_expressive_alert_dialog_button_padding_horizontal</item>
+        <item name="android:textSize">@dimen/sud_glif_expressive_alert_dialog_button_text_size</item>
+
+        <!-- Values used in themes -->
+        <item name="android:buttonCornerRadius" tools:ignore="NewApi">?attr/sucFooterBarButtonCornerRadius</item>
+
+        <item name="viewInflaterClass">com.google.android.material.theme.MaterialComponentsViewInflater</item>
+    </style>
+
+    <style name="SudDialogMaterialButton.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <!-- This style can be applied to a button either as a "style" in XML, or as a theme in
+             ContextThemeWrapper. These self-referencing attributes make sure this is applied as
+             both to the button. -->
+        <item name="android:buttonStyle">@style/SudDialogMaterialButton.Secondary</item>
+        <item name="android:theme">@style/SudDialogMaterialButton.Secondary</item>
+
+        <!-- Values used in styles -->
+        <item name="android:fontFamily">@string/sudExpressiveButtonFontFamily</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:textAllCaps">?attr/sudButtonAllCaps</item>
+        <item name="android:textFontWeight" tools:targetApi="p">@integer/sud_glif_expressive_alert_dialog_button_font_weight</item>
+        <item name="android:minHeight">@dimen/sud_glif_expressive_alert_dialog_button_min_height</item>
+        <item name="android:insetTop">@dimen/sud_glif_expressive_alert_dialog_button_inset_top</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingStart" tools:ignore="NewApi">@dimen/sud_glif_expressive_alert_dialog_button_padding_horizontal</item>
+        <item name="android:paddingLeft">@dimen/sud_glif_expressive_alert_dialog_button_padding_horizontal</item>
+        <item name="android:paddingEnd" tools:ignore="NewApi">@dimen/sud_glif_expressive_alert_dialog_button_padding_horizontal</item>
+        <item name="android:paddingRight">@dimen/sud_glif_expressive_alert_dialog_button_padding_horizontal</item>
+        <item name="android:textSize">@dimen/sud_glif_expressive_alert_dialog_button_text_size</item>
+        <item name="strokeColor">?attr/sucFooterBarButtonOutlinedColor</item>
+
+        <!-- Values used in themes -->
+        <item name="android:buttonCornerRadius" tools:ignore="NewApi">?attr/sucFooterBarButtonCornerRadius</item>
+        <item name="android:colorControlHighlight">@color/suc_customization_button_highlight_ripple</item>
+
+        <item name="viewInflaterClass">com.google.android.material.theme.MaterialComponentsViewInflater</item>
     </style>
 
     <style name="SudSwitchBarStyle">

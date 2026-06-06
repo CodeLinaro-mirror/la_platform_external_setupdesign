@@ -34,6 +34,7 @@ import android.view.ViewGroup;
 import android.view.ViewOutlineProvider;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
+import com.google.android.material.focus.FocusRingDrawable;
 import com.google.android.setupcompat.partnerconfig.PartnerConfig;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupdesign.R;
@@ -74,6 +75,7 @@ public class RecyclerItemAdapter extends RecyclerView.Adapter<ItemViewHolder>
   private OnItemSelectedListener listener;
   private RecyclerView recyclerView = null;
   @Nullable private Float groupCornerRadiusExternal;
+  private ItemHierarchy.Observer observer;
 
   public RecyclerItemAdapter(ItemHierarchy hierarchy) {
     this(hierarchy, false);
@@ -322,6 +324,14 @@ public class RecyclerItemAdapter extends RecyclerView.Adapter<ItemViewHolder>
             });
         final Drawable[] layers = {background, clickDrawable};
         view.setBackgroundDrawable(new PatchedLayerDrawable(layers));
+        if (PartnerConfigHelper.isSuwUseFocusRingThemeEnabled(view.getContext())) {
+          FocusRingDrawable focusRingDrawable = FocusRingDrawable.findAndMutate(clickDrawable);
+          if (focusRingDrawable != null) {
+            focusRingDrawable.setDrawable(background);
+            var unused = focusRingDrawable.updateFocusRingShapeAppearanceFromWrappedDrawable();
+          }
+        }
+
         if (Build.VERSION.SDK_INT >= VERSION_CODES.LOLLIPOP) {
           view.setClipToOutline(true);
           view.setOutlineProvider(ViewOutlineProvider.BACKGROUND);
@@ -343,7 +353,23 @@ public class RecyclerItemAdapter extends RecyclerView.Adapter<ItemViewHolder>
       updateBackground(holder.itemView, position);
       updateMargin(holder.itemView);
     }
+    updateFocusIndicatorShape(item, position);
     item.onBindView(holder.itemView);
+  }
+
+  private void updateFocusIndicatorShape(IItem item, int position) {
+    if (item instanceof Item) {
+      if (isFirstItemOfGroup(position) && isLastItemOfGroup(position)) {
+        ((Item) item).setFocusIndicatorShape(ItemStyler.FocusIndicatorShape.ROUNDED_RECTANGLE);
+      } else if (isFirstItemOfGroup(position)) {
+        ((Item) item).setFocusIndicatorShape(ItemStyler.FocusIndicatorShape.TOP_ROUNDED_RECTANGLE);
+      } else if (isLastItemOfGroup(position)) {
+        ((Item) item)
+            .setFocusIndicatorShape(ItemStyler.FocusIndicatorShape.BOTTOM_ROUNDED_RECTANGLE);
+      } else {
+        ((Item) item).setFocusIndicatorShape(ItemStyler.FocusIndicatorShape.RECTANGLE);
+      }
+    }
   }
 
   private void updateMargin(View view) {
@@ -387,14 +413,38 @@ public class RecyclerItemAdapter extends RecyclerView.Adapter<ItemViewHolder>
     notifyDataSetChanged();
   }
 
+  /**
+   * Sets the observer to listen for when item hierarchy is changed.
+   *
+   * @param observer the observer to listen for item hierarchy changes
+   */
+  public void setItemHierarchyObserver(ItemHierarchy.Observer observer) {
+    this.observer = observer;
+  }
+
+  /**
+   * Gets the observer to listen for when item hierarchy is changed.
+   *
+   * @return the observer to listen for item hierarchy changes
+   */
+  public ItemHierarchy.Observer getItemHierarchyObserver() {
+    return observer;
+  }
+
   @Override
   public void onItemRangeChanged(ItemHierarchy itemHierarchy, int positionStart, int itemCount) {
     notifyItemRangeChanged(positionStart, itemCount);
+    if (observer != null) {
+      observer.onItemRangeChanged(itemHierarchy, positionStart, itemCount);
+    }
   }
 
   @Override
   public void onItemRangeInserted(ItemHierarchy itemHierarchy, int positionStart, int itemCount) {
     notifyItemRangeInserted(positionStart, itemCount);
+    if (observer != null) {
+      observer.onItemRangeInserted(itemHierarchy, positionStart, itemCount);
+    }
   }
 
   @Override
@@ -413,11 +463,17 @@ public class RecyclerItemAdapter extends RecyclerView.Adapter<ItemViewHolder>
       Log.i(TAG, "onItemRangeMoved with more than one item");
       notifyDataSetChanged();
     }
+    if (observer != null) {
+      observer.onItemRangeMoved(itemHierarchy, fromPosition, toPosition, itemCount);
+    }
   }
 
   @Override
   public void onItemRangeRemoved(ItemHierarchy itemHierarchy, int positionStart, int itemCount) {
     notifyItemRangeRemoved(positionStart, itemCount);
+    if (observer != null) {
+      observer.onItemRangeRemoved(itemHierarchy, positionStart, itemCount);
+    }
   }
 
   /**

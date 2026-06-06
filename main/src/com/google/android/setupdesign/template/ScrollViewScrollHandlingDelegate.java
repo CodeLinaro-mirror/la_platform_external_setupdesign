@@ -68,9 +68,36 @@ public class ScrollViewScrollHandlingDelegate
   }
 
   @Override
-  public void pageScrollDown() {
+  public int getRemainingScroll() {
     if (scrollView != null) {
-      scrollView.pageScroll(ScrollView.FOCUS_DOWN);
+      return scrollView.getScrollThreshold() - scrollView.getScrollY();
+    }
+    return 0;
+  }
+
+  @Override
+  public int getPageHeight() {
+    if (scrollView != null) {
+      return scrollView.getHeight();
+    }
+    return 0;
+  }
+
+  @Override
+  public void scrollBy(int scrollAmount) {
+    if (scrollView != null) {
+      scrollView.smoothScrollBy(0, scrollAmount);
+    }
+  }
+
+  @Override
+  public void scrollToBottom() {
+    if (scrollView != null) {
+      if (scrollView.canScrollVertically(1)) {
+        scrollView.smoothScrollBy(0, scrollView.getHeight());
+      } else {
+        requireScrollMixin.notifyScrollabilityChange(false);
+      }
     }
   }
 }

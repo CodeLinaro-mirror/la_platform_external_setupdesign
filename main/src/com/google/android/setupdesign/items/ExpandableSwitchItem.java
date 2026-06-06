@@ -21,8 +21,6 @@ import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
 import android.graphics.PorterDuff.Mode;
 import android.graphics.drawable.Drawable;
-import android.os.Build.VERSION;
-import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
 import android.util.AttributeSet;
 import android.view.Gravity;
@@ -57,6 +55,7 @@ public class ExpandableSwitchItem extends SwitchItem
   private boolean isExpanded = false;
   private boolean canExpanded = true;
   private boolean isSwitchItem = true;
+  private int contentContainerTalkbackId = View.generateViewId();
 
   private final AccessibilityDelegateCompat accessibilityDelegate =
       new AccessibilityDelegateCompat() {
@@ -64,6 +63,9 @@ public class ExpandableSwitchItem extends SwitchItem
         public void onInitializeAccessibilityNodeInfo(
             View view, AccessibilityNodeInfoCompat nodeInfo) {
           super.onInitializeAccessibilityNodeInfo(view, nodeInfo);
+          if (view.getId() == R.id.sud_items_summary_container) {
+            nodeInfo.setUniqueId(Integer.toString(contentContainerTalkbackId));
+          }
           nodeInfo.addAction(
               isExpanded()
                   ? AccessibilityActionCompat.ACTION_COLLAPSE
@@ -201,15 +203,14 @@ public class ExpandableSwitchItem extends SwitchItem
     if (PartnerConfigHelper.isGlifExpressiveEnabled(view.getContext())) {
       View moreInfo = view.findViewById(R.id.sud_items_more_info);
       View contentContainer = view.findViewById(R.id.sud_items_summary_container);
-      if (canExpanded) {
-        if (contentContainer != null) {
+      if (contentContainer != null) {
+        if (canExpanded) {
           contentContainer.setOnClickListener(this);
         }
+        ViewCompat.setAccessibilityDelegate(contentContainer, accessibilityDelegate);
       }
       if (moreInfo != null) {
-        if (!canExpanded) {
-          moreInfo.setVisibility(View.GONE);
-        }
+        moreInfo.setVisibility(canExpanded ? View.VISIBLE : View.GONE);
       }
       View switchItem = view.findViewById(R.id.sud_items_switch);
 
@@ -287,11 +288,9 @@ public class ExpandableSwitchItem extends SwitchItem
           drawable.setColorFilter(tintColor.getDefaultColor(), Mode.SRC_IN);
         }
       }
-      if (VERSION.SDK_INT >= VERSION_CODES.JELLY_BEAN_MR1) {
-        for (Drawable drawable : titleView.getCompoundDrawablesRelative()) {
-          if (drawable != null) {
-            drawable.setColorFilter(tintColor.getDefaultColor(), Mode.SRC_IN);
-          }
+      for (Drawable drawable : titleView.getCompoundDrawablesRelative()) {
+        if (drawable != null) {
+          drawable.setColorFilter(tintColor.getDefaultColor(), Mode.SRC_IN);
         }
       }
     }

@@ -20,7 +20,6 @@ import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
-import android.os.Build;
 import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.View;
@@ -30,6 +29,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import androidx.annotation.ColorInt;
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupdesign.R;
 import com.google.android.setupdesign.span.LinkSpan;
@@ -75,6 +75,8 @@ public class Item extends AbstractItem implements LinkSpan.OnLinkClickListener {
   @ColorInt private int iconTint = Color.TRANSPARENT;
   @ColorInt private int titleColor = Color.TRANSPARENT;
   private int iconGravity = Gravity.CENTER_VERTICAL;
+  private ItemStyler.FocusIndicatorShape focusIndicatorShape =
+      ItemStyler.FocusIndicatorShape.RECTANGLE;
 
   public Item() {
     super();
@@ -253,6 +255,10 @@ public class Item extends AbstractItem implements LinkSpan.OnLinkClickListener {
     return visible;
   }
 
+  public void setFocusIndicatorShape(ItemStyler.FocusIndicatorShape focusIndicatorShape) {
+    this.focusIndicatorShape = focusIndicatorShape;
+  }
+
   private boolean hasSummary(CharSequence summary) {
     return summary != null && summary.length() > 0;
   }
@@ -282,9 +288,7 @@ public class Item extends AbstractItem implements LinkSpan.OnLinkClickListener {
     }
 
     view.setContentDescription(getContentDescription());
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-      view.setStateDescription(stateDescription);
-    }
+    ViewCompat.setStateDescription(view, stateDescription);
 
     final View iconContainer = view.findViewById(R.id.sud_items_icon_container);
     final Drawable icon = getIcon();
@@ -327,6 +331,10 @@ public class Item extends AbstractItem implements LinkSpan.OnLinkClickListener {
       }
     }
     ItemStyler.applyPartnerCustomizationItemStyle(view);
+    ItemStyler.applyPartnerCustomizationItemViewBackgroundColor(view);
+    if (!isGroupDivider()) {
+      ItemStyler.applyFocusRingDrawable(view.getContext(), view, focusIndicatorShape, null);
+    }
   }
 
   /**
@@ -346,5 +354,4 @@ public class Item extends AbstractItem implements LinkSpan.OnLinkClickListener {
     }
     return false;
   }
-
 }

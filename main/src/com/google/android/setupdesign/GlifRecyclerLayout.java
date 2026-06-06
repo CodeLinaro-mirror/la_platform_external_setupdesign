@@ -16,10 +16,8 @@
 
 package com.google.android.setupdesign;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
-import android.os.Build.VERSION_CODES;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.RecyclerView.Adapter;
 import androidx.recyclerview.widget.RecyclerView.OnScrollListener;
@@ -36,6 +34,7 @@ import com.google.android.setupcompat.util.ForceTwoPaneHelper;
 import com.google.android.setupdesign.template.RecyclerMixin;
 import com.google.android.setupdesign.template.RecyclerViewScrollHandlingDelegate;
 import com.google.android.setupdesign.template.RequireScrollMixin;
+import java.util.Optional;
 
 /**
  * A GLIF themed layout with a RecyclerView. {@code android:entries} can also be used to specify an
@@ -65,7 +64,6 @@ public class GlifRecyclerLayout extends GlifLayout {
     init(attrs, 0);
   }
 
-  @TargetApi(VERSION_CODES.HONEYCOMB)
   public GlifRecyclerLayout(Context context, AttributeSet attrs, int defStyleAttr) {
     super(context, attrs, defStyleAttr);
     init(attrs, defStyleAttr);
@@ -96,24 +94,37 @@ public class GlifRecyclerLayout extends GlifLayout {
     initBackButton();
   }
 
-  private boolean canWholeViewsScrollDown(ScrollView headerScrollView, RecyclerView recyclerView) {
+  @Override
+  protected Optional<Boolean> canWholeViewsScrollDown() {
+    ScrollView headerScrollView = getHeaderScrollView();
+    RecyclerView recyclerView = getRecyclerView();
+
     if (headerScrollView == null && recyclerView == null) {
-      // No views to scroll down.
-      return false;
+      return Optional.empty();
     }
 
     boolean canHeaderViewScrollDown = canViewScrollDown(headerScrollView);
-    boolean canRecyclerViewScrollDown = recyclerView.canScrollVertically(/* direction= */ 1);
+    boolean canRecyclerViewScrollDown =
+        (recyclerView != null) && recyclerView.canScrollVertically(/* direction= */ 1);
 
-    return canHeaderViewScrollDown || canRecyclerViewScrollDown;
+    return Optional.of(canHeaderViewScrollDown || canRecyclerViewScrollDown);
+  }
+
+  /**
+   * Forces a re-evaluation of the scroll state and updates the footer bar background accordingly.
+   * This method should be called whenever the scrollability of the content might have changed
+   * without a direct scroll event, such as layout changes, item expansions, or initial loading.
+   */
+  public void updateFooterBarBackground() {
+    if (PartnerConfigHelper.isGlifExpressiveEnabled(getContext())) {
+      onScrolling(!canWholeViewsScrollDown().orElse(false));
+    }
   }
 
   @Override
   protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
-    if (PartnerConfigHelper.isGlifExpressiveEnabled(getContext())) {
-      // Update the footer bar background after recycler view is created.
-      onScrolling(!canWholeViewsScrollDown(getHeaderScrollView(), getRecyclerView()));
-    }
+    // Update the footer bar background color after recycler view is created.
+    updateFooterBarBackground();
     super.onLayout(changed, left, top, right, bottom);
     recyclerMixin.onLayout();
   }
@@ -184,7 +195,7 @@ public class GlifRecyclerLayout extends GlifLayout {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
               super.onScrolled(recyclerView, dx, dy);
-              onScrolling(!canWholeViewsScrollDown(getHeaderScrollView(), recyclerView));
+              updateFooterBarBackground();
             }
           };
       recyclerView.addOnScrollListener(onRecyclerViewScrollListener);
@@ -198,7 +209,7 @@ public class GlifRecyclerLayout extends GlifLayout {
           new ViewTreeObserver.OnScrollChangedListener() {
             @Override
             public void onScrollChanged() {
-              onScrolling(!canWholeViewsScrollDown(getHeaderScrollView(), getRecyclerView()));
+              updateFooterBarBackground();
             }
           };
       headerScrollView.getViewTreeObserver().addOnScrollChangedListener(onScrollChangedListener);

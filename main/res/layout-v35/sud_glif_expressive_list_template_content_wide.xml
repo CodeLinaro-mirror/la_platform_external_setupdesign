@@ -50,22 +50,46 @@
                 android:layout_weight="@dimen/sud_glif_land_header_area_weight"
                 android:orientation="vertical">
 
-                <ViewStub
-                    android:id="@+id/sud_layout_sticky_header"
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="match_parent">
 
-                <com.google.android.setupdesign.view.BottomScrollView
-                    android:id="@+id/sud_header_scroll_view"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:fillViewport="true"
-                    android:scrollIndicators="?attr/sudScrollIndicators">
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:orientation="vertical">
 
-                    <include layout="@layout/sud_glif_header" />
+                        <ViewStub
+                            android:id="@+id/sud_layout_sticky_header"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
 
-                </com.google.android.setupdesign.view.BottomScrollView>
+                        <com.google.android.setupdesign.view.BottomScrollView
+                            android:id="@+id/sud_header_scroll_view"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:fillViewport="true"
+                            android:scrollIndicators="?attr/sudScrollIndicators">
 
+                            <LinearLayout
+                                android:id="@+id/sud_landscape_header_area_wrapper"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent"
+                                android:orientation="vertical"
+                                android:clipChildren="?attr/sudClipChildren"
+                                android:clipToPadding="?attr/sudClipToPadding">
+
+                                <include layout="@layout/sud_glif_header" />
+
+                            </LinearLayout>
+
+                        </com.google.android.setupdesign.view.BottomScrollView>
+
+                    </LinearLayout>
+
+                    <include layout="@layout/sud_glif_floating_setup_progress_indicator" />
+
+                </FrameLayout>
             </LinearLayout>
 
             <LinearLayout
@@ -80,20 +104,24 @@
                     xmlns:app="http://schemas.android.com/apk/res-auto"
                     android:id="@android:id/list"
                     android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1"
+                    android:layout_height="match_parent"
                     app:sudShouldApplyAdditionalMargin="true"
                     android:clipChildren="?attr/sudClipChildren"
                     android:clipToPadding="?attr/sudClipToPadding"
-                    android:scrollIndicators="?attr/sudScrollIndicators" />
+                    android:scrollIndicators="?attr/sudScrollIndicators"
+                    android:paddingTop="?attr/sudScrollViewPaddingTop"
+                    android:layout_marginTop="?attr/sudScrollViewMarginTop" />
 
             </LinearLayout>
 
         </LinearLayout>
 
         <include layout="@layout/sud_glif_floating_back_button" />
+        <include layout="@layout/sud_glif_floating_action_button" />
+
     </FrameLayout>
-<ViewStub
+
+    <ViewStub
         android:id="@+id/suc_layout_footer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />

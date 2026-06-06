@@ -16,10 +16,8 @@
 
 package com.google.android.setupdesign;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
-import android.os.Build.VERSION_CODES;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -52,7 +50,6 @@ public class SetupWizardListLayout extends SetupWizardLayout {
     init(attrs, 0);
   }
 
-  @TargetApi(VERSION_CODES.HONEYCOMB)
   public SetupWizardListLayout(Context context, AttributeSet attrs, int defStyleAttr) {
     super(context, attrs, defStyleAttr);
     init(attrs, defStyleAttr);

@@ -289,8 +289,11 @@ public final class HeaderAreaStyler {
     Context context = iconImage.getContext();
     int reducedIconHeight = 0;
     int gravity = PartnerStyleHelper.getLayoutGravity(context);
-    // Skip the partner customization when isGlifExpressiveEnabled is true
-    if (gravity != 0 && !PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
+    // Skip the partner customization when isGlifExpressiveEnabled is true unless it is a
+    // desktop layout.
+    if (gravity != 0
+        && (!PartnerConfigHelper.isGlifExpressiveEnabled(context)
+            || PartnerConfigHelper.isSuwUseDesktopLayoutEnabled(context))) {
       setGravity(iconImage, gravity);
     }
 
@@ -363,10 +366,10 @@ public final class HeaderAreaStyler {
     }
 
     // Adjust margin top of button container to vertically center align the icon
-      ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) lpButtonContainer;
-      // The default topMargin should align with the icon margin top
-      int topMargin =
-          getPartnerConfigDimension(context, PartnerConfig.CONFIG_ICON_MARGIN_TOP, mlp.topMargin);
+    ViewGroup.MarginLayoutParams mlp = (ViewGroup.MarginLayoutParams) lpButtonContainer;
+    // The default topMargin should align with the icon margin top
+    int topMargin =
+        getPartnerConfigDimension(context, PartnerConfig.CONFIG_ICON_MARGIN_TOP, mlp.topMargin);
     int adjustedTopMargin = topMargin;
     if (heightDifference != 0) {
       adjustedTopMargin = topMargin + heightDifference / 2;
@@ -393,6 +396,60 @@ public final class HeaderAreaStyler {
       // Call the setMarginStart method to support the RTL layout.
       params.setMarginStart(leftMargin);
       buttonContainer.setLayoutParams(params);
+    }
+  }
+
+  /**
+   * Applies the partner style of floating indicator to the given {@code
+   * floatingIndicatorContainer}. It needs to check if it should apply partner resource first, and
+   * then adjust the margin top and margin end according to the partner icon size to keep the
+   * indicator aligned and centered to the icon.
+   */
+  public static void applyPartnerCustomizationFloatingIndicatorStyle(
+      FrameLayout floatingIndicatorContainer) {
+    if (floatingIndicatorContainer == null) {
+      return;
+    }
+    Context context = floatingIndicatorContainer.getContext();
+    int height =
+        (int)
+            context
+                .getResources()
+                .getDimension(
+                    R.dimen.sud_glif_expressive_setup_progress_indicator_container_min_size);
+    int partnerContainerHeight =
+        getPartnerConfigDimension(context, PartnerConfig.CONFIG_ICON_SIZE, 0);
+
+    int heightDifference = 0;
+    if (partnerContainerHeight > height) {
+      heightDifference = partnerContainerHeight - height;
+    }
+    ViewGroup.MarginLayoutParams mLayoutParams =
+        (ViewGroup.MarginLayoutParams) floatingIndicatorContainer.getLayoutParams();
+    int topMargin =
+        getPartnerConfigDimension(
+            context, PartnerConfig.CONFIG_ICON_MARGIN_TOP, mLayoutParams.topMargin);
+    int adjustedTopMargin = topMargin;
+    if (heightDifference != 0) {
+      adjustedTopMargin = topMargin + heightDifference / 2;
+    }
+    int rightMargin = mLayoutParams.rightMargin;
+    if (PartnerConfigHelper.get(context)
+        .isPartnerConfigAvailable(PartnerConfig.CONFIG_LAYOUT_MARGIN_END)) {
+      rightMargin =
+          getPartnerConfigDimension(context, PartnerConfig.CONFIG_LAYOUT_MARGIN_END, rightMargin);
+      rightMargin -=
+          (int)
+              context
+                  .getResources()
+                  .getDimension(
+                      R.dimen.sud_glif_expressive_setup_progress_indicator_container_padding);
+    }
+    if (adjustedTopMargin != mLayoutParams.topMargin || rightMargin != mLayoutParams.rightMargin) {
+      mLayoutParams.setMargins(
+          mLayoutParams.leftMargin, adjustedTopMargin, rightMargin, mLayoutParams.bottomMargin);
+      mLayoutParams.setMarginEnd(rightMargin);
+      floatingIndicatorContainer.setLayoutParams(mLayoutParams);
     }
   }
 

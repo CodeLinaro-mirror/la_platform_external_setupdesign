@@ -17,7 +17,9 @@ package com.google.android.setupdesign;
 
 import android.annotation.TargetApi;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.Resources.Theme;
 import android.content.res.TypedArray;
@@ -27,8 +29,6 @@ import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Build.VERSION;
 import android.os.Build.VERSION_CODES;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.os.PersistableBundle;
@@ -40,10 +40,12 @@ import android.view.ViewGroup;
 import android.view.ViewStub;
 import android.view.ViewTreeObserver;
 import android.view.WindowInsets;
+import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import androidx.annotation.AttrRes;
 import androidx.annotation.ColorInt;
 import androidx.annotation.LayoutRes;
 import androidx.annotation.NonNull;
@@ -68,8 +70,11 @@ import com.google.android.setupcompat.util.ForceTwoPaneHelper;
 import com.google.android.setupcompat.util.KeyboardHelper;
 import com.google.android.setupcompat.util.Logger;
 import com.google.android.setupcompat.util.WizardManagerHelper;
+import com.google.android.setupcompat.view.ButtonBarLayout;
 import com.google.android.setupdesign.template.DescriptionMixin;
+import com.google.android.setupdesign.template.FloatingActionButtonMixin;
 import com.google.android.setupdesign.template.FloatingBackButtonMixin;
+import com.google.android.setupdesign.template.FloatingSetupProgressIndicatorMixin;
 import com.google.android.setupdesign.template.HeaderMixin;
 import com.google.android.setupdesign.template.IconMixin;
 import com.google.android.setupdesign.template.IllustrationProgressMixin;
@@ -77,9 +82,13 @@ import com.google.android.setupdesign.template.ProfileMixin;
 import com.google.android.setupdesign.template.ProgressBarMixin;
 import com.google.android.setupdesign.template.RequireScrollMixin;
 import com.google.android.setupdesign.template.ScrollViewScrollHandlingDelegate;
+import com.google.android.setupdesign.util.BackButtonRepositioner;
 import com.google.android.setupdesign.util.DescriptionStyler;
+import com.google.android.setupdesign.util.ItemStyler;
 import com.google.android.setupdesign.util.LayoutStyler;
+import com.google.android.setupdesign.util.ThemeHelper;
 import java.util.ArrayList;
+import java.util.Optional;
 
 /**
  * Layout for the GLIF theme used in Setup Wizard for N.
@@ -106,19 +115,22 @@ public class GlifLayout extends PartnerCustomizationLayout {
   private boolean backgroundPatterned = true;
   private boolean applyPartnerHeavyThemeResource = false;
 
+  private static final int ACCESSIBILITY_SETTINGS_REQUEST_CODE = 101;
+
   @VisibleForTesting
   ViewTreeObserver.OnScrollChangedListener onScrollChangedListener =
       new ViewTreeObserver.OnScrollChangedListener() {
         @Override
         public void onScrollChanged() {
-          ScrollView scrollView = getScrollView();
-          ScrollView headerScrollView = getHeaderScrollView();
-          if (scrollView != null || headerScrollView != null) {
-            boolean canHeaderViewScrollDown = canViewScrollDown(headerScrollView);
-            boolean canViewScrollDown = canViewScrollDown(scrollView);
-            boolean canWholeViewsScrollDown = canHeaderViewScrollDown || canViewScrollDown;
-            onScrolling(!canWholeViewsScrollDown);
-          }
+          updateScrollState();
+        }
+      };
+
+  private ViewTreeObserver.OnGlobalLayoutListener onGlobalLayoutListener =
+      new ViewTreeObserver.OnGlobalLayoutListener() {
+        @Override
+        public void onGlobalLayout() {
+          updateScrollState();
         }
       };
 
@@ -143,7 +155,6 @@ public class GlifLayout extends PartnerCustomizationLayout {
     init(attrs, R.attr.sudLayoutTheme);
   }
 
-  @TargetApi(VERSION_CODES.HONEYCOMB)
   public GlifLayout(Context context, AttributeSet attrs, int defStyleAttr) {
     super(context, attrs, defStyleAttr);
     init(attrs, defStyleAttr);
@@ -168,6 +179,11 @@ public class GlifLayout extends PartnerCustomizationLayout {
     registerMixin(IllustrationProgressMixin.class, new IllustrationProgressMixin(this));
     registerMixin(
         FloatingBackButtonMixin.class, new FloatingBackButtonMixin(this, attrs, defStyleAttr));
+    registerMixin(
+        FloatingActionButtonMixin.class, new FloatingActionButtonMixin(this, attrs, defStyleAttr));
+    registerMixin(
+        FloatingSetupProgressIndicatorMixin.class,
+        new FloatingSetupProgressIndicatorMixin(this, attrs, defStyleAttr));
     final RequireScrollMixin requireScrollMixin = new RequireScrollMixin(this);
     registerMixin(RequireScrollMixin.class, requireScrollMixin);
     final ScrollView scrollView = getScrollView();
@@ -226,8 +242,16 @@ public class GlifLayout extends PartnerCustomizationLayout {
       }
     }
     initBackButton();
+    initAccessibilityButton();
     initialLogging();
     a.recycle();
+  }
+
+  private void updateScrollState() {
+    Optional<Boolean> canWholeViewsScrollDown = canWholeViewsScrollDown();
+    if (canWholeViewsScrollDown.isPresent()) {
+      onScrolling(!canWholeViewsScrollDown.get());
+    }
   }
 
   private void initialLogging() {
@@ -358,7 +382,9 @@ public class GlifLayout extends PartnerCustomizationLayout {
                   .getDimension(getContext(), PartnerConfig.CONFIG_LAND_MIDDLE_HORIZONTAL_SPACING);
     }
     View headerView = this.findManagedViewById(R.id.sud_landscape_header_area);
-    if (headerView != null) {
+    View headerWrapper = this.findManagedViewById(R.id.sud_landscape_header_area_wrapper);
+    View targetPaddingView = headerWrapper != null ? headerWrapper : headerView;
+    if (targetPaddingView != null) {
       int layoutMarginEnd;
       if (shouldApplyPartnerResource()
           && PartnerConfigHelper.get(getContext())
@@ -373,19 +399,11 @@ public class GlifLayout extends PartnerCustomizationLayout {
         a.recycle();
       }
       int paddingEnd = (horizontalSpacing / 2) - layoutMarginEnd;
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-        headerView.setPaddingRelative(
-            headerView.getPaddingStart(),
-            headerView.getPaddingTop(),
-            paddingEnd,
-            headerView.getPaddingBottom());
-      } else {
-        headerView.setPadding(
-            headerView.getPaddingLeft(),
-            headerView.getPaddingTop(),
-            paddingEnd,
-            headerView.getPaddingBottom());
-      }
+      targetPaddingView.setPaddingRelative(
+          targetPaddingView.getPaddingStart(),
+          targetPaddingView.getPaddingTop(),
+          paddingEnd,
+          targetPaddingView.getPaddingBottom());
     }
     View contentView = this.findManagedViewById(R.id.sud_landscape_content_area);
     if (contentView != null) {
@@ -406,19 +424,11 @@ public class GlifLayout extends PartnerCustomizationLayout {
       if (headerView != null) {
         paddingStart = (horizontalSpacing / 2) - layoutMarginStart;
       }
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-        contentView.setPaddingRelative(
-            paddingStart,
-            contentView.getPaddingTop(),
-            contentView.getPaddingEnd(),
-            contentView.getPaddingBottom());
-      } else {
-        contentView.setPadding(
-            paddingStart,
-            contentView.getPaddingTop(),
-            contentView.getPaddingRight(),
-            contentView.getPaddingBottom());
-      }
+      contentView.setPaddingRelative(
+          paddingStart,
+          contentView.getPaddingTop(),
+          contentView.getPaddingEnd(),
+          contentView.getPaddingBottom());
     }
   }
 
@@ -452,6 +462,26 @@ public class GlifLayout extends PartnerCustomizationLayout {
   }
 
   @Override
+  protected void onAttachedToWindow() {
+    super.onAttachedToWindow();
+    FloatingSetupProgressIndicatorMixin floatingSetupProgressIndicatorMixin =
+        getMixin(FloatingSetupProgressIndicatorMixin.class);
+    if (floatingSetupProgressIndicatorMixin != null) {
+      floatingSetupProgressIndicatorMixin.onAttachedToWindow();
+    }
+    if (isGlifExpressiveEnabled()) {
+      FooterBarMixin footerBarMixin = getMixin(FooterBarMixin.class);
+      if (footerBarMixin != null) {
+        // Ensure the footer bar guard is set up.
+        footerBarMixin.ensureFooterBarGuard();
+      }
+      if (PartnerConfigHelper.isSuwUseDesktopLayoutEnabled(getContext())) {
+        BackButtonRepositioner.repositionFloatingBackButton(this);
+      }
+    }
+  }
+
+  @Override
   protected void onDetachedFromWindow() {
     super.onDetachedFromWindow();
     // Log metrics of UI component
@@ -471,10 +501,25 @@ public class GlifLayout extends PartnerCustomizationLayout {
     ScrollView scrollView = getScrollView();
     if (scrollView != null) {
       scrollView.getViewTreeObserver().removeOnScrollChangedListener(onScrollChangedListener);
+      scrollView.getViewTreeObserver().removeOnGlobalLayoutListener(onGlobalLayoutListener);
     }
     ScrollView headerScrollView = getHeaderScrollView();
     if (headerScrollView != null) {
       headerScrollView.getViewTreeObserver().removeOnScrollChangedListener(onScrollChangedListener);
+      headerScrollView.getViewTreeObserver().removeOnGlobalLayoutListener(onGlobalLayoutListener);
+    }
+    FloatingSetupProgressIndicatorMixin floatingSetupProgressIndicatorMixin =
+        getMixin(FloatingSetupProgressIndicatorMixin.class);
+    if (floatingSetupProgressIndicatorMixin != null) {
+      floatingSetupProgressIndicatorMixin.onDetachFromWindow();
+    }
+
+    FooterBarMixin footerBarMixin = getMixin(FooterBarMixin.class);
+    if (footerBarMixin != null && footerBarMixin.getButtonContainer() != null) {
+      View buttonContainer = footerBarMixin.getButtonContainer();
+      if (buttonContainer instanceof ButtonBarLayout buttonBarLayout) {
+        buttonBarLayout.setOnVisibilityChangeListener(null);
+      }
     }
   }
 
@@ -714,7 +759,6 @@ public class GlifLayout extends PartnerCustomizationLayout {
     }
   }
 
-  @TargetApi(VERSION_CODES.JELLY_BEAN_MR1)
   protected void tryApplyPartnerCustomizationContentPaddingTopStyle(View view) {
     Context context = view.getContext();
     boolean partnerPaddingTopAvailable =
@@ -734,67 +778,90 @@ public class GlifLayout extends PartnerCustomizationLayout {
 
   protected void initScrollingListener() {
     ScrollView scrollView = getScrollView();
+    ScrollView headerScrollView = getHeaderScrollView();
+
     if (scrollView != null) {
       scrollView.getViewTreeObserver().addOnScrollChangedListener(onScrollChangedListener);
+      scrollView.getViewTreeObserver().addOnGlobalLayoutListener(onGlobalLayoutListener);
     }
-    ScrollView headerScrollView = getHeaderScrollView();
     if (headerScrollView != null) {
       headerScrollView.getViewTreeObserver().addOnScrollChangedListener(onScrollChangedListener);
+      headerScrollView.getViewTreeObserver().addOnGlobalLayoutListener(onGlobalLayoutListener);
     }
-    if (scrollView != null || headerScrollView != null) {
-      // This is for the case that the view has been first visited to handle the initial state of
-      // the footer bar.
-      new Handler(Looper.getMainLooper())
-          .postDelayed(
-              () -> {
-                if (isContentScrollable(scrollView) || isContentScrollable(headerScrollView)) {
-                  onScrolling(/* isBottom= */ false);
+
+    // Add onPreDrawListener to check the scroll state after the layout is drawn to avoid the
+    // onScrollChangedListener being called before the layout is drawn.
+    if (scrollView != null) {
+      scrollView
+          .getViewTreeObserver()
+          .addOnPreDrawListener(
+              new ViewTreeObserver.OnPreDrawListener() {
+                @Override
+                public boolean onPreDraw() {
+                  if (scrollView.getViewTreeObserver().isAlive()) {
+                    scrollView.getViewTreeObserver().removeOnPreDrawListener(this);
+                  }
+                  onInitialScrollState();
+                  return true;
                 }
-              },
-              100L);
+              });
+    }
+    if (headerScrollView != null) {
+      headerScrollView
+          .getViewTreeObserver()
+          .addOnPreDrawListener(
+              new ViewTreeObserver.OnPreDrawListener() {
+                @Override
+                public boolean onPreDraw() {
+                  if (headerScrollView.getViewTreeObserver().isAlive()) {
+                    headerScrollView.getViewTreeObserver().removeOnPreDrawListener(this);
+                  }
+                  onInitialScrollState();
+                  return true;
+                }
+              });
     }
   }
 
-  private boolean isContentScrollable(ScrollView scrollView) {
-    // No scroll view, so we can't scroll.
-    if (scrollView == null) {
-      return false;
-    }
-    View child = scrollView.getChildAt(0);
-    if (child != null) {
-      return child.getHeight() > scrollView.getHeight();
-    }
-    return false;
+  private void onInitialScrollState() {
+    // Post to the main thread to ensure the layout is drawn before we check the scroll state.
+    // Otherwise, the canWholeViewsScrollDown() will return the wrong result. A small delay is
+    // used here to give the layout system enough time to settle, as even a double-post can
+    // sometimes be too early if the content is complex.
+    postDelayed(
+        () -> {
+          Optional<Boolean> canScroll = canWholeViewsScrollDown();
+          onScrolling(!canScroll.orElse(false));
+        },
+        100L);
   }
 
   protected void onScrolling(boolean isBottom) {
+    updateBackgroundColor(isBottom);
+  }
+
+  private void updateBackgroundColor(boolean isBottom) {
     FooterBarMixin footerBarMixin = getMixin(FooterBarMixin.class);
     SystemNavBarMixin systemNavBarMixin = getMixin(SystemNavBarMixin.class);
     if (footerBarMixin != null) {
       LinearLayout footerContainer = footerBarMixin.getButtonContainer();
       if (footerContainer != null) {
-        if (isBottom) {
-          int backgroundColor = getFooterBackgroundColor();
-          footerContainer.setBackgroundColor(backgroundColor);
-          if (systemNavBarMixin != null) {
-            systemNavBarMixin.setSystemNavBarBackground(backgroundColor);
-          }
-        } else {
-          footerContainer.setBackgroundColor(getFooterBackgroundColorFromStyle());
-          if (systemNavBarMixin != null) {
-            systemNavBarMixin.setSystemNavBarBackground(getFooterBackgroundColorFromStyle());
-          }
+        int backgroundColor =
+            isBottom ? getFooterBackgroundColor() : getFooterBarMoreToScrollBackgroundColor();
+        footerContainer.setBackgroundColor(backgroundColor);
+        if (systemNavBarMixin != null) {
+          systemNavBarMixin.setSystemNavBarBackground(backgroundColor);
         }
       }
     }
   }
 
   /**
-   * Returns the footer background color. i
-   * <li>If not apply partner resource, return transparent color.
-   * <li>If apply partner resource and not apply dynamic color, return the content background color
-   *     from style.
-   * <li>If apply partner resource and apply dynamic color, return the color set by partner config.
+   * Returns the footer background color to be used when the content is scrolled to the bottom.
+   * <li>Returns TRANSPARENT if partner resources are not applied.
+   * <li>Returns the theme's content background color if dynamic color is enabled.
+   * <li>Returns the color from {@link PartnerConfig#CONFIG_FOOTER_BAR_BG_COLOR} if dynamic color is
+   *     disabled.
    */
   public int getFooterBackgroundColor() {
     if (!shouldApplyPartnerResource()) {
@@ -809,6 +876,47 @@ public class GlifLayout extends PartnerCustomizationLayout {
       return PartnerConfigHelper.get(getContext())
           .getColor(getContext(), PartnerConfig.CONFIG_FOOTER_BAR_BG_COLOR);
     }
+  }
+
+  /**
+   * Returns the footer background color to be used when there is more content to scroll (i.e. not
+   * at the bottom).
+   * <li>Returns the theme's footer background color if dynamic color is enabled.
+   * <li>When dynamic color is disabled, returns the color from {@link
+   *     PartnerConfig#CONFIG_FOOTER_BAR_MORE_TO_SCROLL_BG_COLOR}.
+   * <li>If the partner-configured color is not available or is transparent (default), it falls back
+   *     to the theme attribute {@code R.attr.sudFooterBackgroundColor}.
+   */
+  public int getFooterBarMoreToScrollBackgroundColor() {
+    if (shouldApplyDynamicColor()) {
+      LOG.atDebug(
+          "In scrolling state, dynamic color is enabled, using theme footer background color");
+      return getColorFromTheme(R.attr.sudFooterBackgroundColor);
+    }
+
+    PartnerConfigHelper partnerConfigHelper = PartnerConfigHelper.get(getContext());
+    if (partnerConfigHelper.isPartnerConfigAvailable(
+        PartnerConfig.CONFIG_FOOTER_BAR_MORE_TO_SCROLL_BG_COLOR)) {
+      int moreToScrollColor =
+          partnerConfigHelper.getColor(
+              getContext(), PartnerConfig.CONFIG_FOOTER_BAR_MORE_TO_SCROLL_BG_COLOR);
+      if (moreToScrollColor != Color.TRANSPARENT) {
+        LOG.atDebug("In scrolling state, using partner-configured color for footer");
+        return moreToScrollColor;
+      }
+    }
+    LOG.atDebug(
+        "In scrolling state, partner color is transparent or unavailable, using theme footer"
+            + " background color");
+    return getColorFromTheme(R.attr.sudFooterBackgroundColor);
+  }
+
+  public boolean isShortcutIconVisible() {
+    ImageButton accessibilityButton = findManagedViewById(R.id.accessibility_button);
+    boolean useA11yShortcut = PartnerConfigHelper.isSuwUseA11yShortcutEnabled(getContext());
+    boolean useSuwModal = PartnerConfigHelper.shouldApplyModalDialog(getContext());
+
+    return (accessibilityButton != null && useA11yShortcut && useSuwModal);
   }
 
   /**
@@ -831,19 +939,74 @@ public class GlifLayout extends PartnerCustomizationLayout {
     }
   }
 
-  /** Gets footer bar background color from theme style. */
-  public int getFooterBackgroundColorFromStyle() {
-    TypedValue typedValue = new TypedValue();
-    Theme theme = getContext().getTheme();
-    theme.resolveAttribute(R.attr.sudFooterBackgroundColor, typedValue, true);
-    return typedValue.data;
+  private void initAccessibilityButton() {
+    ImageButton accessibilityButton = findManagedViewById(R.id.accessibility_button);
+    boolean useA11yShortcut = PartnerConfigHelper.isSuwUseA11yShortcutEnabled(getContext());
+    boolean useSuwModal = PartnerConfigHelper.shouldApplyModalDialog(getContext());
+
+    if (accessibilityButton == null || !useA11yShortcut || !useSuwModal) {
+      return;
+    }
+
+    accessibilityButton.setVisibility(View.VISIBLE);
+    ItemStyler.applyFocusRingDrawable(
+        getContext(), accessibilityButton, ItemStyler.FocusIndicatorShape.CIRCLE, null);
+    accessibilityButton.setOnClickListener(
+        v -> {
+          Activity activity = PartnerCustomizationLayout.lookupActivityFromContext(getContext());
+
+          if (PartnerConfigHelper.get(getContext())
+              .isPartnerConfigAvailable(PartnerConfig.CONFIG_ASSISTIVE_OPTIONS_PACKAGE_NAME)) {
+            String packageName =
+                PartnerConfigHelper.get(getContext())
+                    .getString(getContext(), PartnerConfig.CONFIG_ASSISTIVE_OPTIONS_PACKAGE_NAME);
+            String activityName =
+                PartnerConfigHelper.get(getContext())
+                    .getString(getContext(), PartnerConfig.CONFIG_ASSISTIVE_OPTIONS_ACTIVITY_NAME);
+            Intent intent = new Intent(packageName + "." + activityName);
+            intent.setPackage(packageName);
+            intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
+
+            intent.putExtra(WizardManagerHelper.EXTRA_IS_FIRST_RUN, true);
+            intent.putExtra(WizardManagerHelper.EXTRA_IS_SETUP_FLOW, true);
+
+            if (activity != null) {
+              intent.putExtra(
+                  WizardManagerHelper.EXTRA_THEME, ThemeHelper.getSuwDefaultTheme(activity));
+              WizardManagerHelper.copyWizardManagerExtras(activity.getIntent(), intent);
+              try {
+                activity.startActivityForResult(intent, ACCESSIBILITY_SETTINGS_REQUEST_CODE);
+              } catch (ActivityNotFoundException e) {
+                LOG.e("Activity not found: " + e.getMessage());
+              }
+            }
+          }
+        });
   }
 
+  /**
+   * Gets the footer bar background color from the current theme.
+   *
+   * @deprecated Not typically used, as colors are derived from dynamic color or partner configs.
+   */
+  @Deprecated
+  public int getFooterBackgroundColorFromStyle() {
+    return getColorFromTheme(R.attr.sudFooterBackgroundColor);
+  }
+
+  /**
+   * Gets the standard background color ({@code android.R.attr.colorBackground}) from the current
+   * theme.
+   */
   @VisibleForTesting(otherwise = VisibleForTesting.PACKAGE_PRIVATE)
   public int getContentBackgroundColorFromStyle() {
+    return getColorFromTheme(android.R.attr.colorBackground);
+  }
+
+  private int getColorFromTheme(@AttrRes int attr) {
     TypedValue typedValue = new TypedValue();
     Theme theme = getContext().getTheme();
-    theme.resolveAttribute(android.R.attr.colorBackground, typedValue, true);
+    theme.resolveAttribute(attr, typedValue, true);
     return typedValue.data;
   }
 
@@ -863,13 +1026,59 @@ public class GlifLayout extends PartnerCustomizationLayout {
       if (footerBarMixin != null) {
         footerBarMixin.setWindowInsets(
             insets.getSystemWindowInsetLeft(), insets.getSystemWindowInsetRight());
+
+        // Update the background color when insets are updated to prevent the background keeps
+        // transparent but the bar being lifted up by additional insets, like: keyboard.
+        Optional<Boolean> canWholeViewsScrollDown = canWholeViewsScrollDown();
+        if (canWholeViewsScrollDown.isPresent()) {
+          updateBackgroundColor(!canWholeViewsScrollDown.get());
+        }
+        footerBarMixin.updateFooterBarVisibilityWhenImeVisible(insets);
+      }
+      if (PartnerConfigHelper.isSuwUseDesktopLayoutEnabled(getContext())) {
+        BackButtonRepositioner.repositionFloatingBackButton(this);
       }
     }
     return super.onApplyWindowInsets(insets);
   }
 
+  protected Optional<Boolean> canWholeViewsScrollDown() {
+    ScrollView scrollView = getScrollView();
+    ScrollView headerScrollView = getHeaderScrollView();
+    if (scrollView == null && headerScrollView == null) {
+      return Optional.empty();
+    }
+
+    boolean canHeaderViewScrollDown = canViewScrollDown(headerScrollView);
+    boolean canViewScrollDown = canViewScrollDown(scrollView);
+    return Optional.of(canHeaderViewScrollDown || canViewScrollDown);
+  }
+
   protected boolean isGlifExpressiveEnabled() {
     return PartnerConfigHelper.isGlifExpressiveEnabled(getContext())
         && Build.VERSION.SDK_INT >= VERSION_CODES.VANILLA_ICE_CREAM;
+  }
+
+  /**
+   * Returns true only if the CONFIG_IS_REFINED_LAYOUT_ENABLED partner config is true AND
+   * isSinglePaneLayout() is true.
+   */
+  public boolean isSinglePaneLayoutRequired() {
+    PartnerConfigHelper partnerConfigHelper = PartnerConfigHelper.get(getContext());
+    // TODO: Clean up CONFIG_IS_REFINED_LAYOUT_ENABLED.
+    return partnerConfigHelper.isPartnerConfigAvailable(
+            PartnerConfig.CONFIG_IS_REFINED_LAYOUT_ENABLED)
+        && partnerConfigHelper.getBoolean(
+            getContext(), PartnerConfig.CONFIG_IS_REFINED_LAYOUT_ENABLED, false)
+        && isSinglePaneLayout();
+  }
+
+  /**
+   * Returns true if findManagedViewById(R.id.sud_landscape_content_area) is null, indicating the
+   * system resolved to a compact template.
+   */
+  @VisibleForTesting
+  boolean isSinglePaneLayout() {
+    return findManagedViewById(R.id.sud_landscape_content_area) == null;
   }
 }

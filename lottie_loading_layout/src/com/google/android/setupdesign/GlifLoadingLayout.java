@@ -28,7 +28,6 @@ import android.content.res.TypedArray;
 import android.graphics.ColorFilter;
 import android.os.Build;
 import android.os.Build.VERSION;
-import android.os.Build.VERSION_CODES;
 import android.os.PersistableBundle;
 import android.provider.Settings;
 import android.provider.Settings.SettingNotFoundException;
@@ -98,6 +97,9 @@ public class GlifLoadingLayout extends GlifLayout {
   private boolean isHeaderFullTextEnabled = false;
   // This value is decided by local test expereince.
   @VisibleForTesting static final float MIN_ALLOWED_ILLUSTRATION_HEIGHT_RATIO = 0.25f;
+
+  // This value is decided by local test expereince.
+  @VisibleForTesting static final int MIN_ALLOWED_ILLUSTRATION_HEIGHT_DP = 80;
 
   @VisibleForTesting
   public List<LottieAnimationFinishListener> animationFinishListeners = new ArrayList<>();
@@ -240,14 +242,9 @@ public class GlifLoadingLayout extends GlifLayout {
 
   private boolean isAnimateEnable() {
     try {
-      if (Build.VERSION.SDK_INT >= VERSION_CODES.JELLY_BEAN_MR1) {
-        return Settings.Global.getFloat(
-                getContext().getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE)
-            != 0f;
-      } else {
-        return true;
-      }
-
+      return Settings.Global.getFloat(
+              getContext().getContentResolver(), Settings.Global.ANIMATOR_DURATION_SCALE)
+          != 0f;
     } catch (SettingNotFoundException e) {
       return true;
     }
@@ -390,15 +387,50 @@ public class GlifLoadingLayout extends GlifLayout {
 
   private boolean shouldShowTopLinearProgress(View headerView) {
     Context context = getContext();
+    // Check if the actual illustration height is too small first.
+    LottieAnimationView lottieAnimationView = findLottieAnimationView();
+    if (lottieAnimationView != null && lottieAnimationView.getVisibility() == View.VISIBLE) {
+      float lottieHeightDp = displayPixelsToDp(lottieAnimationView.getHeight(), context);
+      if (lottieHeightDp > 0 && lottieHeightDp < MIN_ALLOWED_ILLUSTRATION_HEIGHT_DP) {
+        LOG.atInfo(
+            "Lottie height "
+                + lottieHeightDp
+                + " is too small (below "
+                + MIN_ALLOWED_ILLUSTRATION_HEIGHT_DP
+                + "dp)");
+        return true;
+      }
+    }
+
+    IllustrationVideoView videoView = findIllustrationVideoView();
+    if (videoView != null && videoView.getVisibility() == View.VISIBLE) {
+      float videoHeightDp = displayPixelsToDp(videoView.getHeight(), context);
+      if (videoHeightDp > 0 && videoHeightDp < MIN_ALLOWED_ILLUSTRATION_HEIGHT_DP) {
+        LOG.atInfo(
+            "Video height "
+                + videoHeightDp
+                + " is too small (below "
+                + MIN_ALLOWED_ILLUSTRATION_HEIGHT_DP
+                + "dp)");
+        return true;
+      }
+    }
+
     // Get device height in dp
     DisplayMetrics displayMetrics = context.getResources().getDisplayMetrics();
     float deviceHeightDp = displayPixelsToDp(displayMetrics.heightPixels, context);
 
     // Get height of the view in dp
     float headerViewHeightDp = displayPixelsToDp(headerView.getHeight(), context);
+    // Get height of the footer in dp
+    View footerView = findViewById(R.id.suc_layout_footer);
+    float footerViewHeightDp = 0;
+    if (footerView != null && footerView.getVisibility() != View.GONE) {
+      footerViewHeightDp = displayPixelsToDp(footerView.getHeight(), context);
+    }
 
-    // Calculate remaining height after subtracting view's height in dp
-    float remainingHeightDp = deviceHeightDp - headerViewHeightDp;
+    // Calculate remaining height after subtracting view's height and footer's height in dp
+    float remainingHeightDp = deviceHeightDp - headerViewHeightDp - footerViewHeightDp;
     if (deviceHeightDp <= 0) {
       return false;
     }
@@ -406,8 +438,10 @@ public class GlifLoadingLayout extends GlifLayout {
     LOG.atInfo(
         "deviceHeightDp : "
             + deviceHeightDp
-            + " viewHeightDp : "
+            + "header viewHeightDp : "
             + headerViewHeightDp
+            + " footerViewHeightDp : "
+            + footerViewHeightDp
             + " remainingHeightDp : "
             + remainingHeightDp
             + " remainingHeightRatio : "
@@ -957,15 +991,10 @@ public class GlifLoadingLayout extends GlifLayout {
     @VisibleForTesting
     boolean isZeroAnimatorDurationScale() {
       try {
-        if (Build.VERSION.SDK_INT >= VERSION_CODES.JELLY_BEAN_MR1) {
-          return Settings.Global.getFloat(
-                  glifLoadingLayout.getContext().getContentResolver(),
-                  Settings.Global.ANIMATOR_DURATION_SCALE)
-              == 0f;
-        } else {
-          return false;
-        }
-
+        return Settings.Global.getFloat(
+                glifLoadingLayout.getContext().getContentResolver(),
+                Settings.Global.ANIMATOR_DURATION_SCALE)
+            == 0f;
       } catch (SettingNotFoundException e) {
         return false;
       }

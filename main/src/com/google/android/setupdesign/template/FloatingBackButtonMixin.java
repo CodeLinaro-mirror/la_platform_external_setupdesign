@@ -31,9 +31,12 @@ import android.widget.FrameLayout;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import com.google.android.setupcompat.internal.TemplateLayout;
+import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupcompat.template.Mixin;
+import com.google.android.setupcompat.util.KeyboardHelper;
 import com.google.android.setupdesign.R;
 import com.google.android.setupdesign.util.HeaderAreaStyler;
+import com.google.android.setupdesign.util.ItemStyler;
 import com.google.android.setupdesign.util.PartnerStyleHelper;
 
 /** A {@link Mixin} for controlling back button on the template layout. */
@@ -108,6 +111,10 @@ public class FloatingBackButtonMixin implements Mixin {
 
   /** Tries to apply the partner customization to the back button. */
   public void tryApplyPartnerCustomizationStyle() {
+    if (PartnerConfigHelper.isSuwUseDesktopLayoutEnabled(templateLayout.getContext())) {
+      // Do not apply the partner customization to the back button in desktop mode.
+      return;
+    }
     if (PartnerStyleHelper.shouldApplyPartnerResource(templateLayout)
         && getContainerView() != null) {
       HeaderAreaStyler.applyPartnerCustomizationBackButtonStyle(getContainerView());
@@ -153,10 +160,35 @@ public class FloatingBackButtonMixin implements Mixin {
 
   @VisibleForTesting
   void inflateButton(ViewStub viewStub) {
+    if (PartnerConfigHelper.isSuwUseDesktopLayoutEnabled(templateLayout.getContext())) {
+      viewStub.setLayoutResource(R.layout.sud_back_button_desktop);
+    }
     LayoutInflater inflater = LayoutInflater.from(templateLayout.getContext());
 
     viewStub.setLayoutInflater(inflater);
     viewStub.inflate();
+
+    Button backButton = templateLayout.findManagedViewById(R.id.sud_floating_back_button);
+    View titleView = templateLayout.findManagedViewById(R.id.suc_layout_title);
+    if (backButton != null) {
+      ItemStyler.applyFocusRingDrawable(
+          backButton.getContext(), backButton, ItemStyler.FocusIndicatorShape.CIRCLE, null);
+      if (titleView != null
+          && !PartnerConfigHelper.isSuwUseDesktopLayoutEnabled(templateLayout.getContext())) {
+        backButton.setAccessibilityTraversalBefore(titleView.getId());
+      }
+
+      if (KeyboardHelper.isKeyboardFocusEnhancementEnabled(templateLayout.getContext())) {
+        View a11yBtn = templateLayout.findManagedViewById(R.id.accessibility_button);
+        if (a11yBtn != null
+            && PartnerConfigHelper.isSuwUseA11yShortcutEnabled(templateLayout.getContext())
+            && PartnerConfigHelper.shouldApplyModalDialog(templateLayout.getContext())) {
+          a11yBtn.setAccessibilityTraversalBefore(backButton.getId());
+          a11yBtn.setNextFocusForwardId(backButton.getId());
+          backButton.setAccessibilityTraversalAfter(a11yBtn.getId());
+        }
+      }
+    }
   }
 
   protected FrameLayout getContainerView() {

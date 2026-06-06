@@ -18,7 +18,6 @@ package com.google.android.setupdesign.span;
 
 import android.content.Context;
 import android.content.ContextWrapper;
-import android.os.Build;
 import android.text.Selection;
 import android.text.Spannable;
 import android.text.TextPaint;
@@ -82,10 +81,8 @@ public class LinkSpan extends ClickableSpan {
   @Override
   public void onClick(View view) {
     if (dispatchClick(view)) {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-        // Prevent the touch event from bubbling up to the parent views.
-        view.cancelPendingInputEvents();
-      }
+      // Prevent the touch event from bubbling up to the parent views.
+      view.cancelPendingInputEvents();
     } else {
       Log.w(TAG, "Dropping click event. No listener attached.");
     }

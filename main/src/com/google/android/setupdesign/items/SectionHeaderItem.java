@@ -19,6 +19,7 @@ package com.google.android.setupdesign.items;
 import android.graphics.Color;
 import android.view.View;
 import android.widget.TextView;
+import androidx.core.view.ViewCompat;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupdesign.R;
 import com.google.android.setupdesign.util.LayoutStyler;
@@ -49,6 +50,10 @@ public class SectionHeaderItem extends Item implements Dividable {
     view.findViewById(R.id.sud_items_icon_container).setVisibility(View.GONE);
     view.setContentDescription(getContentDescription());
     view.setClickable(/* clickable= */ false);
+    view.setFocusable(false);
+
+    ViewCompat.setAccessibilityHeading(view, true);
+
     if (!PartnerConfigHelper.isGlifExpressiveEnabled(view.getContext())) {
       LayoutStyler.applyPartnerCustomizationLayoutPaddingStyle(view);
     }

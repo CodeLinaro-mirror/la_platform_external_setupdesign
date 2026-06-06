@@ -19,6 +19,7 @@ import android.content.Context;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
 import android.view.View;
+import androidx.annotation.VisibleForTesting;
 import com.airbnb.lottie.LottieAnimationView;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupdesign.R;
@@ -30,6 +31,7 @@ import org.jetbrains.annotations.Nullable;
 public class LottieIllustrationItem extends Item {
   private int animationId;
   @Nullable private AnimationViewListener animationViewListener;
+  private boolean playAnimationOnBind = true;
 
   /** Listener for the state of the LottieAnimationView. */
   public interface AnimationViewListener {
@@ -63,6 +65,15 @@ public class LottieIllustrationItem extends Item {
     this.notifyItemChanged();
   }
 
+  public void setPlayAnimationOnBind(boolean playAnimationOnBind) {
+    this.playAnimationOnBind = playAnimationOnBind;
+  }
+
+  @VisibleForTesting
+  public boolean getPlayAnimationOnBind() {
+    return playAnimationOnBind;
+  }
+
   public int getAnimationId() {
     return animationId;
   }
@@ -84,7 +95,9 @@ public class LottieIllustrationItem extends Item {
       if (animationViewListener != null) {
         animationViewListener.onAnimationViewBound(animationView);
       }
-      animationView.playAnimation();
+      if (playAnimationOnBind) {
+        animationView.playAnimation();
+      }
       if (!PartnerConfigHelper.isGlifExpressiveEnabled(view.getContext())) {
         LayoutStyler.applyPartnerCustomizationLayoutPaddingStyle(view);
       }

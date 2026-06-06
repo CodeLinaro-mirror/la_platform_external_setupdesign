@@ -16,10 +16,8 @@
 
 package com.google.android.setupdesign;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
-import android.os.Build.VERSION_CODES;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -35,6 +33,7 @@ import com.google.android.setupcompat.util.ForceTwoPaneHelper;
 import com.google.android.setupdesign.template.ListMixin;
 import com.google.android.setupdesign.template.ListViewScrollHandlingDelegate;
 import com.google.android.setupdesign.template.RequireScrollMixin;
+import java.util.Optional;
 
 /**
  * A GLIF themed layout with a ListView. {@code android:entries} can also be used to specify an
@@ -64,7 +63,6 @@ public class GlifListLayout extends GlifLayout {
     init(attrs, 0);
   }
 
-  @TargetApi(VERSION_CODES.HONEYCOMB)
   public GlifListLayout(Context context, AttributeSet attrs, int defStyleAttr) {
     super(context, attrs, defStyleAttr);
     init(attrs, defStyleAttr);
@@ -91,16 +89,17 @@ public class GlifListLayout extends GlifLayout {
     initBackButton();
   }
 
-  private boolean canWholeViewsScrollDown(ScrollView headerScrollView, ListView listView) {
+  @Override
+  protected Optional<Boolean> canWholeViewsScrollDown() {
+    ScrollView headerScrollView = getHeaderScrollView();
+    ListView listView = listMixin.getListView();
     if (headerScrollView == null && listView == null) {
-      // No views to scroll down.
-      return false;
+      return Optional.empty();
     }
-
     boolean canHeaderViewScrollDown = canViewScrollDown(headerScrollView);
-    boolean canListViewScrollDown = listView.canScrollVertically(/* direction= */ 1);
-
-    return canHeaderViewScrollDown || canListViewScrollDown;
+    boolean canListViewScrollDown =
+        (listView != null) && listView.canScrollList(/* direction= */ 1);
+    return Optional.of(canHeaderViewScrollDown || canListViewScrollDown);
   }
 
   @Override
@@ -109,6 +108,7 @@ public class GlifListLayout extends GlifLayout {
     listMixin.onLayout();
     if (PartnerConfigHelper.isGlifExpressiveEnabled(getContext())) {
       initScrollingListener();
+      onScrolling(!canWholeViewsScrollDown().orElse(false));
     }
   }
 
@@ -155,7 +155,7 @@ public class GlifListLayout extends GlifLayout {
             @Override
             public void onScroll(
                 AbsListView view, int firstVisibleItem, int visibleItemCount, int totalItemCount) {
-              onScrolling(!canWholeViewsScrollDown(getHeaderScrollView(), listMixin.getListView()));
+              onScrolling(!canWholeViewsScrollDown().orElse(false));
             }
           };
       listView.setOnScrollListener(onListViewScrollListener);
@@ -167,7 +167,7 @@ public class GlifListLayout extends GlifLayout {
           new ViewTreeObserver.OnScrollChangedListener() {
             @Override
             public void onScrollChanged() {
-              onScrolling(!canWholeViewsScrollDown(getHeaderScrollView(), listMixin.getListView()));
+              onScrolling(!canWholeViewsScrollDown().orElse(false));
             }
           };
       headerScrollView.getViewTreeObserver().addOnScrollChangedListener(onScrollChangedListener);

@@ -207,6 +207,16 @@ public final class ThemeHelper {
     return PartnerConfigHelper.isGlifExpressiveEnabled(context);
   }
 
+  /** Returns {@code true} if this {@code context} should use desktop layout. */
+  public static boolean shouldApplyDesktopLayout(@NonNull Context context) {
+    return PartnerConfigHelper.isSuwUseDesktopLayoutEnabled(context);
+  }
+
+  /** Returns {@code true} if this {@code context} should apply modal dialog. */
+  public static boolean shouldApplyModalDialog(@NonNull Context context) {
+    return PartnerConfigHelper.shouldApplyModalDialog(context);
+  }
+
   /**
    * Returns a theme resource id if the {@link com.google.android.setupdesign.GlifLayout} should
    * apply dynamic color.
@@ -280,19 +290,37 @@ public final class ThemeHelper {
     @StyleRes int defaultTheme;
 
     if (PartnerConfigHelper.shouldApplyModalDialog(context)) {
-      LOG.atInfo("Applying the modal dialog style");
-      return isDayNightEnabled
-          ? R.style.SudThemeModalGlifExpressive_DayNight
-          : R.style.SudThemeModalGlifExpressive_Light;
+      if (PartnerConfigHelper.isSuwUseFocusRingThemeEnabled(context)) {
+        LOG.atInfo("Applying the modal dialog focus rings style");
+        return isDayNightEnabled
+            ? R.style.SudThemeModalGlifExpressiveFocusRings_DayNight
+            : R.style.SudThemeModalGlifExpressiveFocusRings_Light;
+      } else {
+        LOG.atInfo("Applying the modal dialog style");
+        return isDayNightEnabled
+            ? R.style.SudThemeModalGlifExpressive_DayNight
+            : R.style.SudThemeModalGlifExpressive_Light;
+      }
     } else if (shouldApplyGlifExpressiveStyle(context)) {
-      LOG.atInfo(
-          "Return "
-              + (isDayNightEnabled
-                  ? "SudThemeGlifExpressive_DayNight"
-                  : "SudThemeGlifExpressive_Light"));
-      return isDayNightEnabled
-          ? R.style.SudThemeGlifExpressive_DayNight
-          : R.style.SudThemeGlifExpressive_Light;
+      if (PartnerConfigHelper.isSuwUseFocusRingThemeEnabled(context)) {
+        LOG.atInfo(
+            "Return "
+                + (isDayNightEnabled
+                    ? "SudThemeGlifExpressiveFocusRings_DayNight"
+                    : "SudThemeGlifExpressiveFocusRings_Light"));
+        return isDayNightEnabled
+            ? R.style.SudThemeGlifExpressiveFocusRings_DayNight
+            : R.style.SudThemeGlifExpressiveFocusRings_Light;
+      } else {
+        LOG.atInfo(
+            "Return "
+                + (isDayNightEnabled
+                    ? "SudThemeGlifExpressive_DayNight"
+                    : "SudThemeGlifExpressive_Light"));
+        return isDayNightEnabled
+            ? R.style.SudThemeGlifExpressive_DayNight
+            : R.style.SudThemeGlifExpressive_Light;
+      }
     }
 
     String themeResToString = "";

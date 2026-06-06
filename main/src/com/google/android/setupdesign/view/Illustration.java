@@ -16,9 +16,7 @@
 
 package com.google.android.setupdesign.view;
 
-import android.annotation.TargetApi;
 import android.content.Context;
-import android.content.pm.ApplicationInfo;
 import android.content.res.TypedArray;
 import android.graphics.Canvas;
 import android.graphics.Rect;
@@ -61,7 +59,6 @@ public class Illustration extends FrameLayout {
     init(attrs, 0);
   }
 
-  @TargetApi(VERSION_CODES.HONEYCOMB)
   public Illustration(Context context, AttributeSet attrs, int defStyleAttr) {
     super(context, attrs, defStyleAttr);
     init(attrs, defStyleAttr);
@@ -192,8 +189,7 @@ public class Illustration extends FrameLayout {
       canvas.translate(0, illustrationBounds.height());
       // Scale the background so its size matches the foreground
       canvas.scale(scale, scale, 0, 0);
-      if (VERSION.SDK_INT > VERSION_CODES.JELLY_BEAN_MR1
-          && shouldMirrorDrawable(background, getLayoutDirection())) {
+      if (shouldMirrorDrawable(background, getLayoutDirection())) {
         // Flip the illustration for RTL layouts
         canvas.scale(-1, 1);
         canvas.translate(-background.getBounds().width(), 0);
@@ -203,8 +199,7 @@ public class Illustration extends FrameLayout {
     }
     if (illustration != null) {
       canvas.save();
-      if (VERSION.SDK_INT > VERSION_CODES.JELLY_BEAN_MR1
-          && shouldMirrorDrawable(illustration, getLayoutDirection())) {
+      if (shouldMirrorDrawable(illustration, getLayoutDirection())) {
         // Flip the illustration for RTL layouts
         canvas.scale(-1, 1);
         canvas.translate(-illustrationBounds.width(), 0);
@@ -218,13 +213,7 @@ public class Illustration extends FrameLayout {
 
   private boolean shouldMirrorDrawable(Drawable drawable, int layoutDirection) {
     if (layoutDirection == LayoutDirection.RTL) {
-      if (VERSION.SDK_INT >= VERSION_CODES.KITKAT) {
-        return drawable.isAutoMirrored();
-      } else if (VERSION.SDK_INT >= VERSION_CODES.JELLY_BEAN_MR1) {
-        final int flags = getContext().getApplicationInfo().flags;
-        //noinspection AndroidLintInlinedApi
-        return (flags & ApplicationInfo.FLAG_SUPPORTS_RTL) != 0;
-      }
+      return drawable.isAutoMirrored();
     }
     return false;
   }

@@ -16,10 +16,8 @@
 
 package com.google.android.setupdesign.util;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.os.Build;
-import android.os.Build.VERSION_CODES;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -28,6 +26,8 @@ import android.widget.TextView;
 import androidx.annotation.Nullable;
 import com.google.android.setupcompat.partnerconfig.PartnerConfig;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
+import com.google.android.setupcompat.util.FocusIndicatorDrawable;
+import com.google.android.setupcompat.util.Logger;
 import com.google.android.setupdesign.R;
 import com.google.android.setupdesign.util.TextViewPartnerStyler.TextPartnerConfigs;
 
@@ -36,6 +36,8 @@ import com.google.android.setupdesign.util.TextViewPartnerStyler.TextPartnerConf
  * the {@code view} should apply partner heavy theme before calling this method.
  */
 public final class ItemStyler {
+
+  private static final Logger LOG = new Logger(ItemStyler.class);
 
   /**
    * Applies the heavy theme partner configs to the given listItemView {@code listItemView}. The
@@ -50,7 +52,6 @@ public final class ItemStyler {
    *
    * @param listItemView A view would be applied heavy theme styles
    */
-  @TargetApi(VERSION_CODES.JELLY_BEAN_MR1)
   public static void applyPartnerCustomizationItemStyle(@Nullable View listItemView) {
     if (listItemView == null) {
       return;
@@ -75,6 +76,9 @@ public final class ItemStyler {
 
     // apply list item view style
     applyPartnerCustomizationItemViewLayoutStyle(listItemView);
+
+    // apply list item view background color
+    applyPartnerCustomizationItemViewBackgroundColor(listItemView);
   }
 
   /**
@@ -110,7 +114,11 @@ public final class ItemStyler {
             PartnerConfigHelper.get(context)
                 .getString(context, PartnerConfig.CONFIG_ITEMS_TITLE_FONT_VARIATION_SETTINGS);
         if (fontVariationSettings != null && !fontVariationSettings.isEmpty()) {
-          titleTextView.setFontVariationSettings(fontVariationSettings);
+          try {
+            titleTextView.setFontVariationSettings(fontVariationSettings);
+          } catch (IllegalArgumentException e) {
+            LOG.e("Failed to set font variation settings: " + fontVariationSettings, e);
+          }
         }
       }
     }
@@ -148,7 +156,6 @@ public final class ItemStyler {
    *
    * @param listItemView A view would be applied partner layout margin style
    */
-  @TargetApi(VERSION_CODES.JELLY_BEAN_MR1)
   public static void applyPartnerCustomizationLayoutMarginStyle(@Nullable View listItemView) {
     if (listItemView == null) {
       return;
@@ -195,6 +202,89 @@ public final class ItemStyler {
     }
   }
 
+  /** Enum representing the different shapes for the focus ring drawable. */
+  public enum FocusIndicatorShape {
+    /** See {@link R.drawable#suc_global_focus_indicator_rectangle}. */
+    RECTANGLE,
+    /** See {@link R.drawable#sud_global_focus_indicator_circle}. */
+    CIRCLE,
+    /** See {@link R.drawable#suc_global_focus_indicator_rounded_rectangle}. */
+    ROUNDED_RECTANGLE,
+    /** See {@link R.drawable#suc_global_focus_indicator_top_rounded_rectangle}. */
+    TOP_ROUNDED_RECTANGLE,
+    /** See {@link R.drawable#suc_global_focus_indicator_bottom_rounded_rectangle}. */
+    BOTTOM_ROUNDED_RECTANGLE
+  }
+
+  /**
+   * Applies a focus ring drawable to the given {@code listItemView}. The focus ring shape and color
+   * can be customized. This will only apply if focus ring is enabled via {@link
+   * PartnerConfigHelper#isSuwUseFocusRingEnabled(Context)}.
+   *
+   * @param context The context.
+   * @param listItemView The view to apply the focus ring drawable to.
+   * @param shape The desired shape of the focus indicator.
+   * @param color An optional color to tint the focus indicator drawable. If null, the default
+   *     primary color will be used.
+   */
+  public static void applyFocusRingDrawable(
+      Context context,
+      @Nullable View listItemView,
+      FocusIndicatorShape shape,
+      @Nullable Integer color) {
+    if (context == null || !PartnerConfigHelper.isSuwUseFocusRingEnabled(context)) {
+      return;
+    }
+    if (listItemView == null) {
+      return;
+    }
+
+    LOG.atInfo("Adding focus ring drawable with shape: " + shape);
+
+    FocusIndicatorDrawable.Builder builder =
+        new FocusIndicatorDrawable.Builder(context)
+            .withHorizontalPaddingAdjustment(-1)
+            .withVerticalPaddingAdjustment(-1);
+    if (color != null) {
+      builder.withColorInt(color);
+    }
+
+    final int rectangleCornerRadius = 2; // default radius for rectangles in dp.
+    final int circleCornerRadius = 999; // default radius for circles in dp.
+    final int roundedRectangleCornerRadius = 20; // default radius for rounded rectangles in dp.
+
+    switch (shape) {
+      case CIRCLE:
+        builder.withCornerRadius(circleCornerRadius);
+        break;
+      case ROUNDED_RECTANGLE:
+        builder
+            .withCornerRadius(roundedRectangleCornerRadius)
+            .withHorizontalPaddingAdjustment(3)
+            .withVerticalPaddingAdjustment(3);
+        break;
+      case TOP_ROUNDED_RECTANGLE:
+        builder.withCornerRadii(
+            /* topLeftDp= */ roundedRectangleCornerRadius,
+            /* topRightDp= */ roundedRectangleCornerRadius,
+            /* bottomRightDp= */ rectangleCornerRadius,
+            /* bottomLeftDp= */ rectangleCornerRadius);
+        break;
+      case BOTTOM_ROUNDED_RECTANGLE:
+        builder.withCornerRadii(
+            /* topLeftDp= */ rectangleCornerRadius,
+            /* topRightDp= */ rectangleCornerRadius,
+            /* bottomRightDp= */ roundedRectangleCornerRadius,
+            /* bottomLeftDp= */ roundedRectangleCornerRadius);
+        break;
+      case RECTANGLE:
+      default:
+        break;
+    }
+
+    listItemView.setForeground(builder.build());
+  }
+
   public static void applyPartnerCustomizationItemViewLayoutStyle(@Nullable View listItemView) {
     Context context = listItemView.getContext();
     float paddingTop;
@@ -219,19 +309,11 @@ public final class ItemStyler {
 
     if (paddingTop != listItemView.getPaddingTop()
         || paddingBottom != listItemView.getPaddingBottom()) {
-      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-        listItemView.setPadding(
-            listItemView.getPaddingStart(),
-            (int) paddingTop,
-            listItemView.getPaddingEnd(),
-            (int) paddingBottom);
-      } else {
-        listItemView.setPadding(
-            listItemView.getPaddingLeft(),
-            (int) paddingTop,
-            listItemView.getPaddingRight(),
-            (int) paddingBottom);
-      }
+      listItemView.setPadding(
+          listItemView.getPaddingStart(),
+          (int) paddingTop,
+          listItemView.getPaddingEnd(),
+          (int) paddingBottom);
     }
 
     if (PartnerConfigHelper.get(context)
@@ -240,6 +322,36 @@ public final class ItemStyler {
           PartnerConfigHelper.get(context)
               .getDimension(context, PartnerConfig.CONFIG_ITEMS_MIN_HEIGHT);
       listItemView.setMinimumHeight((int) minHeight);
+    }
+  }
+
+  /**
+   * Applies the partner background color to the given list item view {@code listItemView} when the
+   * glif expressive is enabled and dynamic color is not enabled.
+   *
+   * @param listItemView A view would be applied partner background color style.
+   */
+  public static void applyPartnerCustomizationItemViewBackgroundColor(@Nullable View listItemView) {
+    if (listItemView == null) {
+      return;
+    }
+
+    Context context = listItemView.getContext();
+
+    if (!PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
+      return;
+    }
+
+    if (ThemeHelper.shouldApplyDynamicColor(context)) {
+      return;
+    }
+
+    if (PartnerConfigHelper.get(context)
+        .isPartnerConfigAvailable(PartnerConfig.CONFIG_ITEMS_BACKGROUND_COLOR)) {
+      int backgroundColor =
+          PartnerConfigHelper.get(context)
+              .getColor(context, PartnerConfig.CONFIG_ITEMS_BACKGROUND_COLOR);
+      listItemView.setBackgroundColor(backgroundColor);
     }
   }
 

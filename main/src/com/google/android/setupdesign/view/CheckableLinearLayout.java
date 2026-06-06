@@ -41,7 +41,6 @@ public class CheckableLinearLayout extends LinearLayout implements Checkable {
     super(context, attrs);
   }
 
-  @TargetApi(VERSION_CODES.HONEYCOMB)
   public CheckableLinearLayout(Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
     super(context, attrs, defStyleAttr);
   }

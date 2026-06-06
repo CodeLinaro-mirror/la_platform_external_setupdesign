@@ -20,9 +20,7 @@ import static android.view.View.GONE;
 import static android.view.View.INVISIBLE;
 import static android.view.View.VISIBLE;
 
-import android.annotation.TargetApi;
 import android.content.Context;
-import android.os.Build.VERSION_CODES;
 import android.view.View;
 import android.view.ViewStub;
 import android.widget.ProgressBar;
@@ -44,7 +42,6 @@ import com.google.android.setupdesign.view.IllustrationVideoView;
  *
  * @deprecated Will be replaced by GlifLoadingLayout.
  */
-@TargetApi(VERSION_CODES.ICE_CREAM_SANDWICH)
 @Deprecated
 public class IllustrationProgressMixin implements Mixin {
   private static final Logger LOG = new Logger(IllustrationProgressMixin.class);

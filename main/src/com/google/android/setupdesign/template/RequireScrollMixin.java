@@ -75,8 +75,17 @@ public class RequireScrollMixin implements Mixin {
     /** Starts listening to scrollability changes at the target scrollable container. */
     void startListening();
 
-    /** Scroll the page content down by one page. */
-    void pageScrollDown();
+    /** Returns the remaining scroll distance. */
+    int getRemainingScroll();
+
+    /** Returns the height of the visible page. */
+    int getPageHeight();
+
+    /** Scroll the page content down by the specified amount. */
+    void scrollBy(int scrollAmount);
+
+    /** Scroll to the absolute bottom of the content. */
+    void scrollToBottom();
   }
 
   /* non-static section */
@@ -129,6 +138,9 @@ public class RequireScrollMixin implements Mixin {
    * and if scrolling is not required, delegates to the wrapped {@code listener}. Note that you
    * should call {@link #requireScroll()} as well in order to start requiring scrolling.
    *
+   * <p>In Glif Expressive mode, the scroll amount may be less than a full page height to provide a
+   * smoother transition to the bottom.
+   *
    * @param listener The listener to be invoked when scrolling is not needed and the user taps on
    *     the button. If {@code null}, the click listener will be a no-op when scroll is not
    *     required.
@@ -140,7 +152,25 @@ public class RequireScrollMixin implements Mixin {
       @Override
       public void onClick(View view) {
         if (requiringScrollToBottom) {
-          delegate.pageScrollDown();
+          int remaining = delegate.getRemainingScroll();
+          int pageHeight = delegate.getPageHeight();
+
+          if (remaining > pageHeight) {
+            int amount;
+            Context context = templateLayout.getContext();
+            if (PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
+              // In Expressive mode, if the remaining scroll distance is less than two pages,
+              // scroll by exactly half of the remaining distance. This evenly splits the remaining
+              // scroll distance between this click and the next click (which scrolls to bottom),
+              // avoiding an abrupt full-page scroll followed by an awkwardly small final scroll.
+              amount = Math.min(remaining / 2, pageHeight);
+            } else {
+              amount = pageHeight;
+            }
+            delegate.scrollBy(amount);
+          } else {
+            delegate.scrollToBottom();
+          }
         } else if (listener != null) {
           listener.onClick(view);
         }
@@ -455,7 +485,7 @@ public class RequireScrollMixin implements Mixin {
             footerBarMixin.setDownButtonEnabled(true);
             generateGlifExpressiveDownButton(context, primaryButtonView, footerBarMixin);
             footerContainer.setBackgroundColor(
-                ((GlifLayout) templateLayout).getFooterBackgroundColorFromStyle());
+                ((GlifLayout) templateLayout).getFooterBarMoreToScrollBackgroundColor());
           } else {
             footerBarMixin.setDownButtonEnabled(false);
             setupPrimaryButtonStyleWhenReachedToBottom(
@@ -483,7 +513,7 @@ public class RequireScrollMixin implements Mixin {
       // Set the padding back to the initial state due to we centered the down button and
       // switch back to the common button style.
       if (initialFooterPaddingStart != footerContainer.getPaddingStart()) {
-        footerContainer.setPadding(
+        footerContainer.setPaddingRelative(
             initialFooterPaddingStart,
             footerContainer.getPaddingTop(),
             footerContainer.getPaddingEnd(),
@@ -558,19 +588,43 @@ public class RequireScrollMixin implements Mixin {
    * @param canScrollDown True if the view can scroll down further.
    */
   void notifyScrollabilityChange(boolean canScrollDown) {
-    if (canScrollDown == requiringScrollToBottom) {
-      // Already at the desired require-scroll state
-      return;
-    }
     if (canScrollDown) {
-      if (!isEverScrolledToBottom()) {
-        postScrollStateChange(true);
-        requiringScrollToBottom = true;
+      // The view reports it is scrollable. If we are not already requiring scroll (and haven't
+      // been satisfied before), start requiring scroll now.
+      if (requiringScrollToBottom || isEverScrolledToBottom()) {
+        return;
       }
+      postScrollStateChange(true);
+      requiringScrollToBottom = true;
     } else {
-      postScrollStateChange(false);
-      requiringScrollToBottom = false;
-      setEverScrolledToBottom(true);
+      // The view reports it is not scrollable. This could be a premature signal, or because the
+      // user has scrolled to the bottom. Post a delayed check to verify.
+      handler.post(
+          () -> {
+            boolean actuallyCanScroll = false;
+            if (templateLayout instanceof GlifLayout glifLayout) {
+              ScrollView scrollView = glifLayout.getScrollView();
+              if (scrollView != null && scrollView.canScrollVertically(1)) {
+                actuallyCanScroll = true;
+              }
+            }
+
+            if (actuallyCanScroll) {
+              // This was a false negative; the view is actually scrollable.
+              // Start requiring scroll if we aren't already.
+              if (!requiringScrollToBottom && !isEverScrolledToBottom()) {
+                postScrollStateChange(true);
+                requiringScrollToBottom = true;
+              }
+            } else {
+              // Confirmed not scrollable. Stop requiring scroll if we were.
+              if (requiringScrollToBottom) {
+                postScrollStateChange(false);
+                requiringScrollToBottom = false;
+                setEverScrolledToBottom(true);
+              }
+            }
+          });
     }
   }
 

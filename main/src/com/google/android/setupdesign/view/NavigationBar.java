@@ -16,11 +16,9 @@
 
 package com.google.android.setupdesign.view;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.graphics.Color;
-import android.os.Build.VERSION_CODES;
 import android.util.AttributeSet;
 import android.view.ContextThemeWrapper;
 import android.view.View;
@@ -94,7 +92,6 @@ public class NavigationBar extends LinearLayout implements View.OnClickListener 
     init();
   }
 
-  @TargetApi(VERSION_CODES.HONEYCOMB)
   public NavigationBar(Context context, AttributeSet attrs, int defStyleAttr) {
     super(getThemedContext(context), attrs, defStyleAttr);
     init();

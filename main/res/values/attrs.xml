@@ -82,6 +82,7 @@
     <attr name="sudGlifAccountAvatarSize" format="dimension" />
 
     <attr name="sudBackButtonMarginStart" format="dimension" />
+    <attr name="sudSetupProgressIndicatorMarginEnd" format="dimension" />
 
     <attr name="sudButtonAllCaps" format="boolean" />
     <attr name="sudButtonCornerRadius" format="dimension" />
@@ -166,6 +167,8 @@
     <attr name="sudPromoItemSummaryStyle" format="reference"/>
     <attr name="sudPromoCardIconBackgroundColor" format="color|reference"/>
     <attr name="sudPromoItemBackground" format="color|reference"/>
+    <attr name="sudPromoItemIconContainerBackground" format="color|reference"/>
+    <attr name="sudPromoItemIconTintColor" format="color"/>
     <attr name="sudItemIconContainerStyle" format="reference"/>
     <attr name="sudItemIconStyle" format="reference"/>
     <attr name="sudItemTitleStyle" format="reference"/>
@@ -224,10 +227,10 @@
     <attr name="sudItemRadioButtonStyle" format="reference" />
     <attr name="sudItemIconDefaultTint" format="color" />
     <attr name="sudItemRecyclable" format="boolean" />
-    <attr name="sudRecyclerViewPaddingTop" format="dimension|reference" />
-    <attr name="sudRecyclerViewMarginTop" format="dimension|reference" />
-    <attr name="sudRecyclerViewMarginBottom" format="dimension|reference" />
-    <attr name="sudRecyclerViewPaddingBottom" format="dimension|reference" />
+    <attr name="sudScrollViewPaddingTop" format="dimension|reference" />
+    <attr name="sudScrollViewMarginTop" format="dimension|reference" />
+    <attr name="sudScrollViewMarginBottom" format="dimension|reference" />
+    <attr name="sudScrollViewPaddingBottom" format="dimension|reference" />
 
     <!-- EditBox -->
     <attr name="sudEditBoxStyle" format="reference" />
@@ -325,6 +328,8 @@
         <attr name="sudIconTint" />
         <attr name="sudIconGravity" />
         <attr name="sudItemRecyclable" />
+        <attr name="sudTopRoundedCorner" />
+        <attr name="sudBottomRoundedCorner" />
     </declare-styleable>
 
     <declare-styleable name="SudDividerItemDecoration">
@@ -343,8 +348,11 @@
 
     <declare-styleable name="SudIconMixin">
         <attr name="android:icon" />
+        <attr name="sudAnimationIcon" format="reference" />
+        <attr name="sudIsAnimatedIconDelayed" format="boolean" />
         <attr name="sudUpscaleIcon" format="boolean" />
         <attr name="sudIconTint" />
+        <attr name="sudDisableApplyIconColor" format="boolean" />
     </declare-styleable>
 
     <declare-styleable name="SudListMixin">
@@ -424,6 +432,16 @@
 
     <declare-styleable name="SudProgressBarMixin">
         <attr name="sudUseBottomProgressBar" format="boolean" />
+    </declare-styleable>
+
+    <declare-styleable name="SudSetupProgressIndicatorMixin">
+        <attr name="sudShowSetupProgressIndicator" format="boolean" />
+    </declare-styleable>
+
+    <declare-styleable name="SudGradientCircularProgressIndicator">
+        <attr name="sudTrackThickness" format="dimension" />
+        <attr name="sudTrackColor" format="color" />
+        <attr name="sudIsIndeterminate" format="boolean" />
     </declare-styleable>
 
     <declare-styleable name="SudGlifLoadingFramePadding">
