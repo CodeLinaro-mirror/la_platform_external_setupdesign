@@ -15,7 +15,6 @@
  */
 package com.google.android.setupdesign;
 
-import android.annotation.TargetApi;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
@@ -195,9 +194,6 @@ public class GlifLayout extends PartnerCustomizationLayout {
     if (primaryColor != null) {
       setPrimaryColor(primaryColor);
     }
-    if (shouldApplyPartnerHeavyThemeResource()) {
-      updateContentBackgroundColorWithPartnerConfig();
-    }
     View view = findManagedViewById(R.id.sud_layout_content);
     if (view != null) {
       if (shouldApplyPartnerResource()) {
@@ -224,6 +220,9 @@ public class GlifLayout extends PartnerCustomizationLayout {
     boolean backgroundPatterned =
         a.getBoolean(R.styleable.SudGlifLayout_sudBackgroundPatterned, true);
     setBackgroundPatterned(backgroundPatterned);
+    if (shouldApplyPartnerHeavyThemeResource()) {
+      updateContentBackgroundColorWithPartnerConfig();
+    }
     final int stickyHeader = a.getResourceId(R.styleable.SudGlifLayout_sudStickyHeader, 0);
     if (stickyHeader != 0) {
       inflateStickyHeader(stickyHeader);
@@ -367,7 +366,7 @@ public class GlifLayout extends PartnerCustomizationLayout {
     // direction > 0 means view can scroll down, direction < 0 means view can scroll
     // up. Here we use direction > 0 to detect whether the view can be scrolling down
     // or not.
-    return scrollView != null && scrollView.canScrollVertically(/* direction= */ 1);
+    return scrollView.canScrollVertically(/* direction= */ 1);
   }
 
   protected void updateLandscapeMiddleHorizontalSpacing() {
@@ -622,7 +621,6 @@ public class GlifLayout extends PartnerCustomizationLayout {
    * Sets the visibility of header area in landscape mode. These views includes icon, header title
    * and subtitle. It can make the content view become full screen when set false.
    */
-  @TargetApi(Build.VERSION_CODES.S)
   public void setLandscapeHeaderAreaVisible(boolean visible) {
     View view = this.findManagedViewById(R.id.sud_landscape_header_area);
     if (view == null) {
@@ -746,16 +744,20 @@ public class GlifLayout extends PartnerCustomizationLayout {
     if (useFullDynamicColor()) {
       return;
     }
-    @ColorInt
-    int color =
-        PartnerConfigHelper.get(getContext())
-            .getColor(getContext(), PartnerConfig.CONFIG_LAYOUT_BACKGROUND_COLOR);
-    this.getRootView().setBackgroundColor(color);
-    // SudGlifCardContainer style is set with a background color. Update the background color of
-    // IntrinsicSizeFrameLayout with the partner-customizable background color.
-    final View intrinsicSizeLayout = findManagedViewById(R.id.suc_intrinsic_size_layout);
-    if (intrinsicSizeLayout != null) {
-      intrinsicSizeLayout.setBackgroundColor(color);
+    if (PartnerConfigHelper.get(getContext())
+        .isPartnerConfigAvailable(PartnerConfig.CONFIG_LAYOUT_BACKGROUND_COLOR)) {
+      @ColorInt
+      int color =
+          PartnerConfigHelper.get(getContext())
+              .getColor(getContext(), PartnerConfig.CONFIG_LAYOUT_BACKGROUND_COLOR);
+      this.getRootView().setBackgroundColor(color);
+      setBackgroundBaseColor(ColorStateList.valueOf(color));
+      // SudGlifCardContainer style is set with a background color. Update the background color of
+      // IntrinsicSizeFrameLayout with the partner-customizable background color.
+      final View intrinsicSizeLayout = findManagedViewById(R.id.suc_intrinsic_size_layout);
+      if (intrinsicSizeLayout != null) {
+        intrinsicSizeLayout.setBackgroundColor(color);
+      }
     }
   }
 
