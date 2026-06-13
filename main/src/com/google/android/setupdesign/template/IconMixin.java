@@ -121,6 +121,9 @@ public class IconMixin implements Mixin {
         context.obtainStyledAttributes(
             attrs, R.styleable.SudIconMixin, defStyleAttr, /* defStyleRes= */ 0);
 
+    disableApplyIconColor =
+        a.getBoolean(R.styleable.SudIconMixin_sudDisableApplyIconColor, /* defValue= */ false);
+
     staticResIcon = a.getResourceId(R.styleable.SudIconMixin_android_icon, /* defValue= */ 0);
     if (staticResIcon != 0 || PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
       setIcon(staticResIcon);
@@ -132,9 +135,6 @@ public class IconMixin implements Mixin {
 
     isAnimatedIconDelayed =
         a.getBoolean(R.styleable.SudIconMixin_sudIsAnimatedIconDelayed, /* defValue= */ true);
-
-    disableApplyIconColor =
-        a.getBoolean(R.styleable.SudIconMixin_sudDisableApplyIconColor, /* defValue= */ false);
 
     final boolean upscaleIcon =
         a.getBoolean(R.styleable.SudIconMixin_sudUpscaleIcon, /* defValue= */ false);
