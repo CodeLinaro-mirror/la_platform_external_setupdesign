@@ -148,6 +148,12 @@
         <item name="sucFooterBarPaddingStart">@dimen/sud_glif_expressive_footer_bar_padding_start</item>
         <item name="sucFooterBarPaddingEnd">@dimen/sud_glif_expressive_footer_bar_padding_end</item>
         <item name="sucFooterBarPaddingTop">@dimen/sud_glif_expressive_footer_padding_top</item>
+        <item name="sucFooterBarPaddingBottom">@dimen/sud_glif_expressive_footer_padding_bottom</item>
+        <item name="sucFooterBarButtonMinHeight">@dimen/sud_glif_expressive_footer_button_min_height</item>
+        <item name="sudItemBackground">@drawable/sud_item_background</item>
+        <item name="sudItemBackgroundFirst">@drawable/sud_item_background_first</item>
+        <item name="sudItemBackgroundLast">@drawable/sud_item_background_last</item>
+        <item name="sudItemBackgroundSingle">@drawable/sud_item_background_single</item>
         <item name="sudItemCornerRadius">@dimen/sud_glif_expressive_item_corner_radius</item>
         <item name="sudListDividerHeight">@dimen/sud_glif_expressive_list_divider_height</item>
         <item name="sudItemBackgroundColor" tools:ignore="NewApi">?attr/colorSurfaceBright</item>
@@ -162,8 +168,13 @@
         <item name="sudItemSummaryPaddingTop">@dimen/sud_items_summary_margin_top_expressive</item>
         <item name="sudItemIconContainerWidth">@dimen/sud_items_icon_container_width_expressive</item>
         <item name="sudBulletPointIconContainerStyle">@style/sudBulletPointIconContainer</item>
-        <item name="sudBulletPointContainerStyle">@style/sudBulletPointContainer</item>
         <item name="sudAdditionalBodyTextStyle">@style/SudAdditionalBodyTextExpressive</item>
+        <item name="sudBulletPointContainerStyle">@style/sudBulletPointContainer</item>
+        <item name="sudInfoFooterContainerStyle">@style/sudInfoFooterContainerExpressive</item>
+        <item name="sudInfoFooterIconStyle">@style/sudInfoFooterIconExpressive</item>
+        <item name="sudInfoFooterTitleStyle">@style/sudInfoFooterTitleExpressive</item>
+        <item name="sucFooterBarButtonFontWeight">@integer/sud_glif_expressive_footer_button_weight</item>
+        <item name="sudButtonCornerRadius">@dimen/sud_glif_expressive_footer_button_radius</item>
         <item name="sucFooterBarButtonTextSize">@dimen/sud_glif_expressive_footer_button_text_size</item>
         <item name="sucFooterButtonTextLineSpacingExtra">@dimen/sud_glif_expressive_footer_button_text_line_spacing_extra</item>
         <item name="sucFooterBarButtonOutlinedColor">@color/sud_system_outline_variant_dark</item>
