@@ -76,7 +76,6 @@ public class IconMixin implements Mixin {
   private boolean isAnimatedIconDelayed = true;
   @DrawableRes private int staticResIcon = 0;
   private LottieAnimationView lottieView;
-  private boolean isSetAnimatedIcon = false;
 
   private final Handler handler = new Handler(Looper.getMainLooper());
   private final Runnable playAnimationRunnable =
@@ -184,7 +183,6 @@ public class IconMixin implements Mixin {
           } finally {
             Trace.endSection();
           }
-          isSetAnimatedIcon = true;
         } else {
           if (staticResIcon != 0 && setStaticIcon) {
             lottieView.setImageResource(staticResIcon);
@@ -235,17 +233,21 @@ public class IconMixin implements Mixin {
         if (DelightHelper.shouldApplyAnimatedIcon(context)) {
           iconView.setVisibility(View.GONE);
           if (lottieView != null) {
+            // Cancel any active Lottie animation so that calling setIcon allows replacing
+            // any previously loaded animation icon with the new static icon.
+            handler.removeCallbacks(playAnimationRunnable);
+            lottieView.cancelAnimation();
             lottieView.setVisibility(View.VISIBLE);
-            if (!isSetAnimatedIcon) {
-              lottieView.setImageDrawable(icon);
-              if (icon != null && !disableApplyIconColor) {
-                lottieView.setColorFilter(
-                    new PorterDuffColorFilter(
-                        getColorFromAttr(context, android.R.attr.colorPrimary),
-                        PorterDuff.Mode.SRC_IN));
-              } else {
-                lottieView.clearColorFilter();
-              }
+            // Set the static icon on lottieView to replace any previous animation icon or
+            // placeholder.
+            lottieView.setImageDrawable(icon);
+            if (icon != null && !disableApplyIconColor) {
+              lottieView.setColorFilter(
+                  new PorterDuffColorFilter(
+                      getColorFromAttr(context, android.R.attr.colorPrimary),
+                      PorterDuff.Mode.SRC_IN));
+            } else {
+              lottieView.clearColorFilter();
             }
           }
           setIconContainerVisibility(View.VISIBLE);
@@ -276,17 +278,21 @@ public class IconMixin implements Mixin {
         if (DelightHelper.shouldApplyAnimatedIcon(context)) {
           iconView.setVisibility(View.GONE);
           if (lottieView != null) {
+            // Cancel any active Lottie animation so that calling setIcon allows replacing
+            // any previously loaded animation icon with the new static icon.
+            handler.removeCallbacks(playAnimationRunnable);
+            lottieView.cancelAnimation();
             lottieView.setVisibility(View.VISIBLE);
-            if (!isSetAnimatedIcon) {
-              lottieView.setImageResource(icon);
-              if (icon != 0 && !disableApplyIconColor) {
-                lottieView.setColorFilter(
-                    new PorterDuffColorFilter(
-                        getColorFromAttr(context, android.R.attr.colorPrimary),
-                        PorterDuff.Mode.SRC_IN));
-              } else {
-                lottieView.clearColorFilter();
-              }
+            // Set the static icon on lottieView to replace any previous animation icon or
+            // placeholder.
+            lottieView.setImageResource(icon);
+            if (icon != 0 && !disableApplyIconColor) {
+              lottieView.setColorFilter(
+                  new PorterDuffColorFilter(
+                      getColorFromAttr(context, android.R.attr.colorPrimary),
+                      PorterDuff.Mode.SRC_IN));
+            } else {
+              lottieView.clearColorFilter();
             }
           }
           setIconContainerVisibility(View.VISIBLE);
