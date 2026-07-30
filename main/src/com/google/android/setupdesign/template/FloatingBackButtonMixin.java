@@ -17,6 +17,9 @@
 package com.google.android.setupdesign.template;
 
 import android.annotation.TargetApi;
+import android.content.Context;
+import android.content.res.TypedArray;
+import android.graphics.drawable.Drawable;
 import android.os.Build.VERSION_CODES;
 import android.os.PersistableBundle;
 import android.util.AttributeSet;
@@ -25,12 +28,15 @@ import android.view.InflateException;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.View.OnClickListener;
+import android.view.ViewGroup;
 import android.view.ViewStub;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
+import com.google.android.material.button.MaterialButton;
 import com.google.android.setupcompat.internal.TemplateLayout;
+import com.google.android.setupcompat.partnerconfig.PartnerConfig;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupcompat.template.Mixin;
 import com.google.android.setupcompat.util.KeyboardHelper;
@@ -55,6 +61,9 @@ public class FloatingBackButtonMixin implements Mixin {
 
   private int clickCount = 0;
 
+  /** Whether the floating back button should be shown. Default is true. */
+  private boolean showFloatingBackButton = true;
+
   /** Interface definition for a callback to be invoked. */
   public interface BackButtonListener {
 
@@ -71,6 +80,22 @@ public class FloatingBackButtonMixin implements Mixin {
    */
   public FloatingBackButtonMixin(TemplateLayout layout, AttributeSet attrs, int defStyleAttr) {
     templateLayout = layout;
+
+    TypedArray a =
+        layout
+            .getContext()
+            .obtainStyledAttributes(
+                attrs, R.styleable.SudFloatingBackButtonMixin, defStyleAttr, /* defStyleRes= */ 0);
+
+    showFloatingBackButton =
+        a.getBoolean(R.styleable.SudFloatingBackButtonMixin_sudShowFloatingBackButton, true);
+
+    a.recycle();
+  }
+
+  /** Returns whether the floating back button should be shown. */
+  public boolean isShowFloatingBackButton() {
+    return showFloatingBackButton;
   }
 
   /**
@@ -115,9 +140,25 @@ public class FloatingBackButtonMixin implements Mixin {
       // Do not apply the partner customization to the back button in desktop mode.
       return;
     }
-    if (PartnerStyleHelper.shouldApplyPartnerResource(templateLayout)
-        && getContainerView() != null) {
+    if (!PartnerStyleHelper.shouldApplyPartnerResource(templateLayout)) {
+      return;
+    }
+
+    if (getContainerView() != null) {
       HeaderAreaStyler.applyPartnerCustomizationBackButtonStyle(getContainerView());
+    }
+
+    Context context = templateLayout.getContext();
+    PartnerConfigHelper partnerConfigHelper = PartnerConfigHelper.get(context);
+
+    if (partnerConfigHelper.isPartnerConfigAvailable(PartnerConfig.CONFIG_BACK_BUTTON_ICON)) {
+      Button backButton = getBackButton();
+      Drawable icon =
+          partnerConfigHelper.getDrawable(context, PartnerConfig.CONFIG_BACK_BUTTON_ICON);
+
+      if (icon != null && backButton instanceof MaterialButton materialButton) {
+        materialButton.setIcon(icon);
+      }
     }
   }
 
@@ -162,6 +203,12 @@ public class FloatingBackButtonMixin implements Mixin {
   void inflateButton(ViewStub viewStub) {
     if (PartnerConfigHelper.isSuwUseDesktopLayoutEnabled(templateLayout.getContext())) {
       viewStub.setLayoutResource(R.layout.sud_back_button_desktop);
+      ViewGroup.LayoutParams layoutParams = viewStub.getLayoutParams();
+      if (layoutParams != null) {
+        layoutParams.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+        layoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+        viewStub.setLayoutParams(layoutParams);
+      }
     }
     LayoutInflater inflater = LayoutInflater.from(templateLayout.getContext());
 

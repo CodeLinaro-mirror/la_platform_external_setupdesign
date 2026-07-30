@@ -47,12 +47,27 @@ public class ListViewScrollHandlingDelegate
 
   @Override
   public void startListening() {
+    startListening(/* setScrollListener= */ true);
+  }
+
+  /**
+   * Starts listening to scrollability changes.
+   *
+   * @param setScrollListener Whether to set this delegate as the OnScrollListener of the ListView.
+   *     Set to false if the caller will handle multiplexing scroll events.
+   */
+  public void startListening(boolean setScrollListener) {
     if (listView != null) {
-      listView.setOnScrollListener(this);
+      if (setScrollListener) {
+        listView.setOnScrollListener(this);
+      }
 
       final ListAdapter adapter = listView.getAdapter();
-      if (listView.getLastVisiblePosition() < adapter.getCount()) {
-        requireScrollMixin.notifyScrollabilityChange(true);
+      if (adapter != null) {
+        final int lastVisiblePosition = listView.getLastVisiblePosition();
+        if (lastVisiblePosition >= 0 && lastVisiblePosition < adapter.getCount() - 1) {
+          requireScrollMixin.notifyScrollabilityChange(true);
+        }
       }
     } else {
       Log.w(TAG, "Cannot require scroll. List view is null");

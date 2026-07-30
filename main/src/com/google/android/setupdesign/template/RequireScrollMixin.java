@@ -17,6 +17,8 @@
 package com.google.android.setupdesign.template;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.os.Handler;
 import android.os.Looper;
@@ -31,13 +33,16 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.annotation.VisibleForTesting;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.setupcompat.PartnerCustomizationLayout;
 import com.google.android.setupcompat.internal.TemplateLayout;
+import com.google.android.setupcompat.partnerconfig.PartnerConfig;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupcompat.template.FooterBarMixin;
 import com.google.android.setupcompat.template.FooterButton;
 import com.google.android.setupcompat.template.Mixin;
 import com.google.android.setupdesign.GlifLayout;
 import com.google.android.setupdesign.R;
+import com.google.android.setupdesign.util.PartnerStyleHelper;
 import com.google.android.setupdesign.view.NavigationBar;
 
 /**
@@ -542,25 +547,87 @@ public class RequireScrollMixin implements Mixin {
   @VisibleForTesting(otherwise = VisibleForTesting.PACKAGE_PRIVATE)
   public void generateGlifExpressiveDownButton(
       Context context, Button button, FooterBarMixin footerBarMixin) {
-    Drawable icon = context.getResources().getDrawable(R.drawable.sud_ic_down_arrow);
-    if (button instanceof MaterialButton materialButton) {
-      // Remove the text and set down arrow icon to the button.
-      materialButton.setText("");
-      materialButton.setIcon(icon);
-      materialButton.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
-      materialButton.setIconPadding(0);
-      materialButton.setIconSize(
-          context
-              .getResources()
-              .getDimensionPixelSize(R.dimen.sud_glif_expressive_down_button_icon_size));
-      materialButton.setContentDescription(
-          context.getText(
-              com.google.android.setupdesign.strings.R.string
-                  .sud_expressive_accessibility_more_button_label));
-      footerBarMixin.setDownButtonForExpressiveStyle();
-    } else {
+
+    if (!(button instanceof MaterialButton materialButton)) {
       Log.i(LOG_TAG, "Cannot set icon for the button. Skipping clean up text.");
+      return;
     }
+
+    Drawable icon = null;
+    boolean applyPartnerResources = PartnerStyleHelper.shouldApplyPartnerResource(templateLayout);
+    PartnerConfigHelper partnerConfigHelper = PartnerConfigHelper.get(context);
+
+    if (applyPartnerResources) {
+      if (partnerConfigHelper.isPartnerConfigAvailable(PartnerConfig.CONFIG_MORE_BUTTON_ICON)) {
+        icon = partnerConfigHelper.getDrawable(context, PartnerConfig.CONFIG_MORE_BUTTON_ICON);
+      }
+    }
+
+    if (icon == null) {
+      icon = context.getResources().getDrawable(R.drawable.sud_ic_down_arrow);
+    }
+
+    // Remove the text and set the icon to the button.
+    materialButton.setText("");
+    materialButton.setIcon(icon);
+    materialButton.setIconGravity(MaterialButton.ICON_GRAVITY_TEXT_START);
+    materialButton.setIconPadding(0);
+    materialButton.setIconSize(
+        context
+            .getResources()
+            .getDimensionPixelSize(R.dimen.sud_glif_expressive_down_button_icon_size));
+    materialButton.setContentDescription(
+        context.getText(
+            com.google.android.setupdesign.strings.R.string
+                .sud_expressive_accessibility_more_button_label));
+
+    boolean applyDynamicColor =
+        templateLayout instanceof PartnerCustomizationLayout partnerCustomizationLayout
+            ? partnerCustomizationLayout.shouldApplyDynamicColor()
+            : PartnerStyleHelper.useDynamicColor(templateLayout);
+
+    if (applyPartnerResources && !applyDynamicColor) {
+      int enabledColor = Color.TRANSPARENT;
+      int disabledColor = Color.TRANSPARENT;
+
+      if (partnerConfigHelper.isPartnerConfigAvailable(
+          PartnerConfig.CONFIG_FOOTER_PRIMARY_BUTTON_TEXT_COLOR)) {
+        enabledColor =
+            partnerConfigHelper.getColor(
+                context, PartnerConfig.CONFIG_FOOTER_PRIMARY_BUTTON_TEXT_COLOR);
+      }
+      if (partnerConfigHelper.isPartnerConfigAvailable(
+          PartnerConfig.CONFIG_FOOTER_PRIMARY_BUTTON_DISABLED_TEXT_COLOR)) {
+        disabledColor =
+            partnerConfigHelper.getColor(
+                context, PartnerConfig.CONFIG_FOOTER_PRIMARY_BUTTON_DISABLED_TEXT_COLOR);
+      }
+
+      // Tint the icon with button text color from partner config if available, else use the default
+      // button text color.
+      ColorStateList iconTint = materialButton.getTextColors();
+
+      if (enabledColor != Color.TRANSPARENT || disabledColor != Color.TRANSPARENT) {
+        int[] disabledState = {-android.R.attr.state_enabled};
+        int[] enabledState = {};
+        if (enabledColor == Color.TRANSPARENT) {
+          enabledColor =
+              materialButton
+                  .getTextColors()
+                  .getColorForState(enabledState, materialButton.getTextColors().getDefaultColor());
+        }
+        if (disabledColor == Color.TRANSPARENT) {
+          disabledColor =
+              materialButton.getTextColors().getColorForState(disabledState, enabledColor);
+        }
+        iconTint =
+            new ColorStateList(
+                new int[][] {disabledState, enabledState}, new int[] {disabledColor, enabledColor});
+      }
+      materialButton.setIconTint(iconTint);
+    }
+
+    footerBarMixin.setDownButtonForExpressiveStyle();
   }
 
   /**

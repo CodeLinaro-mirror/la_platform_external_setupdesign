@@ -28,6 +28,7 @@ import android.widget.AbsListView.OnScrollListener;
 import android.widget.ListAdapter;
 import android.widget.ListView;
 import android.widget.ScrollView;
+import androidx.annotation.Nullable;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupcompat.util.ForceTwoPaneHelper;
 import com.google.android.setupdesign.template.ListMixin;
@@ -44,6 +45,7 @@ public class GlifListLayout extends GlifLayout {
   private ListMixin listMixin;
   private ViewTreeObserver.OnScrollChangedListener onScrollChangedListener;
   private OnScrollListener onListViewScrollListener;
+  private ListViewScrollHandlingDelegate scrollHandlingDelegate;
 
   public GlifListLayout(Context context) {
     this(context, 0, 0);
@@ -77,8 +79,14 @@ public class GlifListLayout extends GlifLayout {
     registerMixin(ListMixin.class, listMixin);
 
     final RequireScrollMixin requireScrollMixin = getMixin(RequireScrollMixin.class);
-    requireScrollMixin.setScrollHandlingDelegate(
-        new ListViewScrollHandlingDelegate(requireScrollMixin, getListView()));
+    scrollHandlingDelegate =
+        new ListViewScrollHandlingDelegate(requireScrollMixin, getListView()) {
+          @Override
+          public void startListening() {
+            startListening(/* setScrollListener= */ false);
+          }
+        };
+    requireScrollMixin.setScrollHandlingDelegate(scrollHandlingDelegate);
 
     View view = this.findManagedViewById(R.id.sud_landscape_content_area);
     if (view != null) {
@@ -102,12 +110,18 @@ public class GlifListLayout extends GlifLayout {
     return Optional.of(canHeaderViewScrollDown || canListViewScrollDown);
   }
 
+  @Nullable
+  @Override
+  protected View getScrollableView() {
+    return getListView();
+  }
+
   @Override
   protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
     super.onLayout(changed, left, top, right, bottom);
     listMixin.onLayout();
+    initScrollingListener();
     if (PartnerConfigHelper.isGlifExpressiveEnabled(getContext())) {
-      initScrollingListener();
       onScrolling(!canWholeViewsScrollDown().orElse(false));
     }
   }
@@ -147,30 +161,59 @@ public class GlifListLayout extends GlifLayout {
     ListView listView = null;
     if (listMixin != null) {
       listView = listMixin.getListView();
-      onListViewScrollListener =
-          new OnScrollListener() {
-            @Override
-            public void onScrollStateChanged(AbsListView absListView, int i) {}
+      if (listView != null) {
+        if (onListViewScrollListener == null) {
+          // We unconditionally register the ListView scroll listener because it multiplexes events
+          // for both RequireScrollMixin (supported on all themes) and the footer bar background
+          // update (Expressive design only).
+          onListViewScrollListener =
+              new OnScrollListener() {
+                @Override
+                public void onScrollStateChanged(AbsListView absListView, int i) {
+                  if (scrollHandlingDelegate != null) {
+                    scrollHandlingDelegate.onScrollStateChanged(absListView, i);
+                  }
+                }
 
-            @Override
-            public void onScroll(
-                AbsListView view, int firstVisibleItem, int visibleItemCount, int totalItemCount) {
-              onScrolling(!canWholeViewsScrollDown().orElse(false));
-            }
-          };
-      listView.setOnScrollListener(onListViewScrollListener);
+                @Override
+                public void onScroll(
+                    AbsListView view,
+                    int firstVisibleItem,
+                    int visibleItemCount,
+                    int totalItemCount) {
+                  if (scrollHandlingDelegate != null) {
+                    scrollHandlingDelegate.onScroll(
+                        view, firstVisibleItem, visibleItemCount, totalItemCount);
+                  }
+                  if (PartnerConfigHelper.isGlifExpressiveEnabled(getContext())) {
+                    onScrolling(!canWholeViewsScrollDown().orElse(false));
+                  }
+                }
+              };
+        }
+        listView.setOnScrollListener(onListViewScrollListener);
+      }
     }
 
     ScrollView headerScrollView = getHeaderScrollView();
     if (headerScrollView != null) {
-      onScrollChangedListener =
-          new ViewTreeObserver.OnScrollChangedListener() {
-            @Override
-            public void onScrollChanged() {
-              onScrolling(!canWholeViewsScrollDown().orElse(false));
-            }
-          };
-      headerScrollView.getViewTreeObserver().addOnScrollChangedListener(onScrollChangedListener);
+      if (PartnerConfigHelper.isGlifExpressiveEnabled(getContext())) {
+        if (onScrollChangedListener == null) {
+          // headerScrollView scroll listener only updates the footer bar background, which is
+          // strictly an Expressive design feature. We gate this to avoid side effects on legacy
+          // themes.
+          onScrollChangedListener =
+              new ViewTreeObserver.OnScrollChangedListener() {
+                @Override
+                public void onScrollChanged() {
+                  onScrolling(!canWholeViewsScrollDown().orElse(false));
+                }
+              };
+          headerScrollView
+              .getViewTreeObserver()
+              .addOnScrollChangedListener(onScrollChangedListener);
+        }
+      }
     }
   }
 
@@ -180,7 +223,11 @@ public class GlifListLayout extends GlifLayout {
 
     ScrollView headerScrollView = getHeaderScrollView();
     if (headerScrollView != null && headerScrollView.getViewTreeObserver() != null) {
-      headerScrollView.getViewTreeObserver().removeOnScrollChangedListener(onScrollChangedListener);
+      if (onScrollChangedListener != null) {
+        headerScrollView
+            .getViewTreeObserver()
+            .removeOnScrollChangedListener(onScrollChangedListener);
+      }
     }
 
     ListView listView = listMixin.getListView();

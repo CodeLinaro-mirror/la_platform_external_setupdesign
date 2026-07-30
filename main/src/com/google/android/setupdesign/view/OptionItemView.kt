@@ -35,6 +35,7 @@ import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper
 import com.google.android.setupdesign.R
 import com.google.android.setupdesign.util.ItemStyler
 import com.google.android.setupdesign.util.LayoutStyler
+import com.google.android.setupdesign.util.ThemeHelper
 
 /**
  * A standalone view element that mimics the visual appearance of an an item but does not require an
@@ -264,6 +265,10 @@ constructor(
       }
 
       if (backgroundDrawable is GradientDrawable) {
+        // Must mutate the drawable before modifying color or corner radii, otherwise it modifies
+        // the shared ConstantState for all instances of this theme attribute in the app.
+        backgroundDrawable = backgroundDrawable.mutate() as GradientDrawable
+
         var topCornerRadius = cornerRadius
         var bottomCornerRadius = cornerRadius
         if (isTopRoundedCorner) {
@@ -283,6 +288,19 @@ constructor(
             bottomCornerRadius,
             bottomCornerRadius,
           )
+
+        // The item's background was replaced with a new GradientDrawable from the system theme
+        // to support rounded corners. If dynamic color is disabled, we need to manually re-apply
+        // the partner's custom background color, otherwise it will be overwritten.
+        if (!ThemeHelper.shouldApplyDynamicColor(context)) {
+          PartnerConfigHelper.get(context).run {
+            if (isPartnerConfigAvailable(PartnerConfig.CONFIG_ITEMS_BACKGROUND_COLOR)) {
+              backgroundDrawable.setColor(
+                getColor(context, PartnerConfig.CONFIG_ITEMS_BACKGROUND_COLOR)
+              )
+            }
+          }
+        }
       }
     }
 

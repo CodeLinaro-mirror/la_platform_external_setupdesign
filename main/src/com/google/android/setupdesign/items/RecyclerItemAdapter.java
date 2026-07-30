@@ -310,7 +310,9 @@ public class RecyclerItemAdapter extends RecyclerView.Adapter<ItemViewHolder>
         if (isLastItemOfGroup(position)) {
           bottomCornerRadius = groupCornerRadius;
         }
-        background = (GradientDrawable) backgroundDrawable;
+        // Must mutate the drawable before modifying color or corner radii, otherwise it modifies
+        // the shared ConstantState for all instances of this theme attribute in the app.
+        background = (GradientDrawable) backgroundDrawable.mutate();
         background.setCornerRadii(
             new float[] {
               topCornerRadius,
@@ -322,6 +324,16 @@ public class RecyclerItemAdapter extends RecyclerView.Adapter<ItemViewHolder>
               bottomCornerRadius,
               bottomCornerRadius
             });
+        // Apply partner custom background color if available. Dynamic color always takes precedence.
+        if (applyPartnerHeavyThemeResource && !useFullDynamicColor) {
+          if (PartnerConfigHelper.get(view.getContext())
+              .isPartnerConfigAvailable(PartnerConfig.CONFIG_ITEMS_BACKGROUND_COLOR)) {
+            int backgroundColor =
+                PartnerConfigHelper.get(view.getContext())
+                    .getColor(view.getContext(), PartnerConfig.CONFIG_ITEMS_BACKGROUND_COLOR);
+            background.setColor(backgroundColor);
+          }
+        }
         final Drawable[] layers = {background, clickDrawable};
         view.setBackgroundDrawable(new PatchedLayerDrawable(layers));
         if (PartnerConfigHelper.isSuwUseFocusRingThemeEnabled(view.getContext())) {
