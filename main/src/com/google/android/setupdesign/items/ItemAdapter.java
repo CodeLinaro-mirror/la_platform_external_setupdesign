@@ -32,6 +32,7 @@ import com.google.android.setupcompat.partnerconfig.PartnerConfig;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupdesign.R;
 import com.google.android.setupdesign.util.ItemStyler;
+import com.google.android.setupdesign.util.ThemeHelper;
 import com.google.android.setupdesign.view.StickyHeaderListView;
 
 /**
@@ -203,7 +204,9 @@ public class ItemAdapter extends BaseAdapter implements ItemHierarchy.Observer {
       if (isLastItemOfGroup(position)) {
         bottomCornerRadius = groupCornerRadius;
       }
-      background = (GradientDrawable) backgroundDrawable;
+      // Must mutate the drawable before modifying color or corner radii, otherwise it modifies
+      // the shared ConstantState for all instances of this theme attribute in the app.
+      background = (GradientDrawable) backgroundDrawable.mutate();
       background.setCornerRadii(
           new float[] {
             topCornerRadius,
@@ -215,6 +218,17 @@ public class ItemAdapter extends BaseAdapter implements ItemHierarchy.Observer {
             bottomCornerRadius,
             bottomCornerRadius
           });
+      // Apply partner custom background color if available. Dynamic color always takes precedence.
+      if (PartnerConfigHelper.shouldApplyExtendedPartnerConfig(convertView.getContext())
+          && !ThemeHelper.shouldApplyDynamicColor(convertView.getContext())) {
+        if (PartnerConfigHelper.get(convertView.getContext())
+            .isPartnerConfigAvailable(PartnerConfig.CONFIG_ITEMS_BACKGROUND_COLOR)) {
+          int backgroundColor =
+              PartnerConfigHelper.get(convertView.getContext())
+                  .getColor(convertView.getContext(), PartnerConfig.CONFIG_ITEMS_BACKGROUND_COLOR);
+          background.setColor(backgroundColor);
+        }
+      }
       if (PartnerConfigHelper.isSuwUseFocusRingThemeEnabled(convertView.getContext())) {
         FocusRingDrawable focusRingDrawable = FocusRingDrawable.findAndMutate(clickDrawable);
         if (focusRingDrawable != null) {

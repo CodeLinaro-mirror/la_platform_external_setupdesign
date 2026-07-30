@@ -18,6 +18,7 @@ package com.google.android.setupdesign;
 
 import android.content.Context;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.RecyclerView.Adapter;
 import androidx.recyclerview.widget.RecyclerView.OnScrollListener;
@@ -27,8 +28,10 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.ScrollView;
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupcompat.util.ForceTwoPaneHelper;
 import com.google.android.setupdesign.template.RecyclerMixin;
@@ -110,6 +113,12 @@ public class GlifRecyclerLayout extends GlifLayout {
     return Optional.of(canHeaderViewScrollDown || canRecyclerViewScrollDown);
   }
 
+  @Nullable
+  @Override
+  protected View getScrollableView() {
+    return getRecyclerView();
+  }
+
   /**
    * Forces a re-evaluation of the scroll state and updates the footer bar background accordingly.
    * This method should be called whenever the scrollability of the content might have changed
@@ -159,6 +168,29 @@ public class GlifRecyclerLayout extends GlifLayout {
     } else {
       throw new IllegalStateException(
           "GlifRecyclerLayout should use a template with recycler view");
+    }
+
+    // Apply TalkBack workaround to ungroup the header views in recycler layouts
+    // This handles both portrait (HeaderRecyclerView) and landscape (BottomScrollView) headers.
+    View headerContainer = findManagedViewById(R.id.sud_layout_header);
+    if (headerContainer != null) {
+      headerContainer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+      headerContainer.setFocusable(false);
+    }
+
+    View titleView = findManagedViewById(R.id.suc_layout_title);
+    if (titleView != null) {
+      titleView.setAccessibilityDelegate(
+          new View.AccessibilityDelegate() {
+            @Override
+            public void onInitializeAccessibilityNodeInfo(
+                View host, AccessibilityNodeInfo info) {
+              super.onInitializeAccessibilityNodeInfo(host, info);
+              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                info.setHeading(true);
+              }
+            }
+          });
     }
   }
 

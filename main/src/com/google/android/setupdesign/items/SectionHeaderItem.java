@@ -22,6 +22,7 @@ import android.widget.TextView;
 import androidx.core.view.ViewCompat;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupdesign.R;
+import com.google.android.setupdesign.util.ItemStyler;
 import com.google.android.setupdesign.util.LayoutStyler;
 
 /** A section header item that represents a default style or bluechip styles. */
@@ -57,6 +58,7 @@ public class SectionHeaderItem extends Item implements Dividable {
     if (!PartnerConfigHelper.isGlifExpressiveEnabled(view.getContext())) {
       LayoutStyler.applyPartnerCustomizationLayoutPaddingStyle(view);
     }
+    ItemStyler.applyPartnerCustomizationItemViewBackgroundColor(view);
   }
 
   private boolean hasSummary(CharSequence summary) {

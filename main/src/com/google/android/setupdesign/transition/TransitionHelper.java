@@ -18,7 +18,6 @@ package com.google.android.setupdesign.transition;
 
 import android.annotation.TargetApi;
 import android.app.Activity;
-import android.app.ActivityOptions;
 import android.app.Fragment;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
@@ -28,11 +27,9 @@ import android.os.Build;
 import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
 import android.util.Log;
-import android.view.View;
 import androidx.annotation.IntDef;
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
-import com.google.android.setupcompat.partnerconfig.PartnerConfig;
 import com.google.android.setupcompat.partnerconfig.PartnerConfigHelper;
 import com.google.android.setupcompat.util.BuildCompatUtils;
 import com.google.android.setupdesign.R;
@@ -243,51 +240,16 @@ public class TransitionHelper {
   @TargetApi(VERSION_CODES.LOLLIPOP)
   public static void applyForwardTransition(
       Activity activity, @TransitionType int transitionId, boolean useClientTransitionSettings) {
-    if (PartnerConfigHelper.shouldApplyModalDialog(activity)
-        && PartnerConfigHelper.isSuwDisableTransitionsInModalViewActive(activity)) {
-      // Turn off the transition for modal dialog.
-      overrideForwardActivityTransition(activity, /* enterAnim= */ 0, /* exitAnim= */ 0);
-      return;
-    }
-    if (BuildCompatUtils.isAtLeastU()
-        && !useClientTransitionSettings
-        && PartnerConfigHelper.isGlifThemeControlledTransitionApplied(activity)
-        && transitionId != TRANSITION_FADE_THROUGH) {
-      // Do nothing
-    } else if (BuildCompatUtils.isAtLeastU() && transitionId == TRANSITION_FADE_THROUGH) {
-      if (PartnerConfigHelper.isGlifThemeControlledTransitionApplied(activity)) {
-        int openEnterTransition =
-            ThemeHelper.shouldApplyDynamicColor(activity)
-                ? R.anim.shared_x_axis_activity_open_enter_dynamic_color
-                : R.anim.shared_x_axis_activity_open_enter;
-        activity.overridePendingTransition(
-            openEnterTransition, R.anim.shared_x_axis_activity_open_exit);
+    TransitionAnims anims =
+        getTransitionAnims(
+            activity, transitionId, useClientTransitionSettings, /* forward= */ true);
+    if (anims != null) {
+      if (anims.useActivityTransitionOnU) {
+        overrideForwardActivityTransition(activity, anims.enter, anims.exit);
       } else {
-        activity.overridePendingTransition(R.anim.sud_slide_next_in, R.anim.sud_slide_next_out);
+        activity.overridePendingTransition(anims.enter, anims.exit);
       }
-    } else if (transitionId == TRANSITION_SLIDE) {
-      activity.overridePendingTransition(R.anim.sud_slide_next_in, R.anim.sud_slide_next_out);
-    } else if (transitionId == TRANSITION_FADE) {
-      activity.overridePendingTransition(android.R.anim.fade_in, R.anim.sud_stay);
-    } else if (transitionId == TRANSITION_FRAMEWORK_DEFAULT) {
-      TypedArray typedArray =
-          activity.obtainStyledAttributes(
-              android.R.style.Animation_Activity,
-              new int[] {
-                android.R.attr.activityOpenEnterAnimation, android.R.attr.activityOpenExitAnimation
-              });
-      activity.overridePendingTransition(
-          typedArray.getResourceId(/* index= */ 0, /* defValue= */ 0),
-          typedArray.getResourceId(/* index= */ 1, /* defValue= */ 0));
-      typedArray.recycle();
-    } else if (transitionId == TRANSITION_FRAMEWORK_DEFAULT_PRE_P) {
-      activity.overridePendingTransition(
-          R.anim.sud_pre_p_activity_open_enter, R.anim.sud_pre_p_activity_open_exit);
-    } else if (transitionId == TRANSITION_NONE) {
-      // For TRANSITION_NONE, turn off the transition
-      activity.overridePendingTransition(/* enterAnim= */ 0, /* exitAnim= */ 0);
     }
-    // For TRANSITION_NO_OVERRIDE or other values, do not override the transition
   }
 
   @SuppressWarnings("DEPRECATION")
@@ -394,50 +356,15 @@ public class TransitionHelper {
   @TargetApi(VERSION_CODES.LOLLIPOP)
   public static void applyBackwardTransition(
       Activity activity, @TransitionType int transitionId, boolean useClientTransitionSettings) {
-    if (PartnerConfigHelper.shouldApplyModalDialog(activity)
-        && PartnerConfigHelper.isSuwDisableTransitionsInModalViewActive(activity)) {
-      // Turn off the transition for modal dialog.
-      overrideBackwardActivityTransition(activity, /* enterAnim= */ 0, /* exitAnim= */ 0);
-      return;
-    }
-    if (BuildCompatUtils.isAtLeastU()
-        && !useClientTransitionSettings
-        && PartnerConfigHelper.isGlifThemeControlledTransitionApplied(activity)
-        && transitionId != TRANSITION_FADE_THROUGH) {
-      // Do nothing
-    } else if (BuildCompatUtils.isAtLeastU() && transitionId == TRANSITION_FADE_THROUGH) {
-      if (PartnerConfigHelper.isGlifThemeControlledTransitionApplied(activity)) {
-        int closeEnterTransition =
-            ThemeHelper.shouldApplyDynamicColor(activity)
-                ? R.anim.shared_x_axis_activity_close_enter_dynamic_color
-                : R.anim.shared_x_axis_activity_close_enter;
-        activity.overridePendingTransition(
-            closeEnterTransition, R.anim.shared_x_axis_activity_close_exit);
+    TransitionAnims anims =
+        getTransitionAnims(
+            activity, transitionId, useClientTransitionSettings, /* forward= */ false);
+    if (anims != null) {
+      if (anims.useActivityTransitionOnU) {
+        overrideBackwardActivityTransition(activity, anims.enter, anims.exit);
       } else {
-        activity.overridePendingTransition(R.anim.sud_slide_back_in, R.anim.sud_slide_back_out);
+        activity.overridePendingTransition(anims.enter, anims.exit);
       }
-    } else if (transitionId == TRANSITION_SLIDE) {
-      activity.overridePendingTransition(R.anim.sud_slide_back_in, R.anim.sud_slide_back_out);
-    } else if (transitionId == TRANSITION_FADE) {
-      activity.overridePendingTransition(R.anim.sud_stay, android.R.anim.fade_out);
-    } else if (transitionId == TRANSITION_FRAMEWORK_DEFAULT) {
-      TypedArray typedArray =
-          activity.obtainStyledAttributes(
-              android.R.style.Animation_Activity,
-              new int[] {
-                android.R.attr.activityCloseEnterAnimation,
-                android.R.attr.activityCloseExitAnimation
-              });
-      activity.overridePendingTransition(
-          typedArray.getResourceId(/* index= */ 0, /* defValue= */ 0),
-          typedArray.getResourceId(/* index= */ 1, /* defValue= */ 0));
-      typedArray.recycle();
-    } else if (transitionId == TRANSITION_FRAMEWORK_DEFAULT_PRE_P) {
-      activity.overridePendingTransition(
-          R.anim.sud_pre_p_activity_close_enter, R.anim.sud_pre_p_activity_close_exit);
-    } else if (transitionId == TRANSITION_NONE) {
-      // For TRANSITION_NONE, turn off the transition
-      activity.overridePendingTransition(/* enterAnim= */ 0, /* exitAnim= */ 0);
     }
   }
 
@@ -640,5 +567,106 @@ public class TransitionHelper {
   public static Bundle makeActivityOptions(
       Activity activity, Intent intent, boolean overrideActivityOptionsFromIntent) {
     return null;
+  }
+
+  @Nullable
+  private static TransitionAnims getTransitionAnims(
+      Context context,
+      @TransitionType int transitionId,
+      boolean useClientTransitionSettings,
+      boolean forward) {
+
+    if (PartnerConfigHelper.shouldApplyModalDialog(context)
+        && PartnerConfigHelper.isSuwDisableTransitionsInModalViewActive(context)) {
+      return new TransitionAnims(0, 0, /* useActivityTransitionOnU= */ true);
+    }
+
+    if (BuildCompatUtils.isAtLeastU()
+        && !useClientTransitionSettings
+        && PartnerConfigHelper.isGlifThemeControlledTransitionApplied(context)
+        && transitionId != TRANSITION_FADE_THROUGH) {
+      return null;
+    }
+
+    if (BuildCompatUtils.isAtLeastU() && transitionId == TRANSITION_FADE_THROUGH) {
+      if (PartnerConfigHelper.isGlifThemeControlledTransitionApplied(context)) {
+        return getFadeThroughAnims(context, forward);
+      } else {
+        return getSlideAnims(forward);
+      }
+    } else if (transitionId == TRANSITION_SLIDE) {
+      return getSlideAnims(forward);
+    } else if (transitionId == TRANSITION_FADE) {
+      return forward
+          ? new TransitionAnims(android.R.anim.fade_in, R.anim.sud_stay)
+          : new TransitionAnims(R.anim.sud_stay, android.R.anim.fade_out);
+    } else if (transitionId == TRANSITION_FRAMEWORK_DEFAULT) {
+      int enterAttr =
+          forward
+              ? android.R.attr.activityOpenEnterAnimation
+              : android.R.attr.activityCloseEnterAnimation;
+      int exitAttr =
+          forward
+              ? android.R.attr.activityOpenExitAnimation
+              : android.R.attr.activityCloseExitAnimation;
+      TypedArray typedArray =
+          context.obtainStyledAttributes(
+              android.R.style.Animation_Activity, new int[] {enterAttr, exitAttr});
+      int enter = typedArray.getResourceId(/* index= */ 0, /* defValue= */ 0);
+      int exit = typedArray.getResourceId(/* index= */ 1, /* defValue= */ 0);
+      typedArray.recycle();
+      return new TransitionAnims(enter, exit);
+    } else if (transitionId == TRANSITION_FRAMEWORK_DEFAULT_PRE_P) {
+      return forward
+          ? new TransitionAnims(
+              R.anim.sud_pre_p_activity_open_enter, R.anim.sud_pre_p_activity_open_exit)
+          : new TransitionAnims(
+              R.anim.sud_pre_p_activity_close_enter, R.anim.sud_pre_p_activity_close_exit);
+    } else if (transitionId == TRANSITION_NONE) {
+      return new TransitionAnims(0, 0);
+    }
+    return null;
+  }
+
+  private static TransitionAnims getFadeThroughAnims(Context context, boolean forward) {
+    return forward
+        ? new TransitionAnims(
+            getEnterTransition(context, true), R.anim.shared_x_axis_activity_open_exit)
+        : new TransitionAnims(
+            getEnterTransition(context, false), R.anim.shared_x_axis_activity_close_exit);
+  }
+
+  private static TransitionAnims getSlideAnims(boolean forward) {
+    return forward
+        ? new TransitionAnims(R.anim.sud_slide_next_in, R.anim.sud_slide_next_out)
+        : new TransitionAnims(R.anim.sud_slide_back_in, R.anim.sud_slide_back_out);
+  }
+
+  private static int getEnterTransition(Context context, boolean forward) {
+    if (forward) {
+      return ThemeHelper.shouldApplyDynamicColor(context)
+          ? R.anim.shared_x_axis_activity_open_enter_dynamic_color
+          : R.anim.shared_x_axis_activity_open_enter;
+    } else {
+      return ThemeHelper.shouldApplyDynamicColor(context)
+          ? R.anim.shared_x_axis_activity_close_enter_dynamic_color
+          : R.anim.shared_x_axis_activity_close_enter;
+    }
+  }
+
+  private static class TransitionAnims {
+    final int enter;
+    final int exit;
+    final boolean useActivityTransitionOnU;
+
+    TransitionAnims(int enter, int exit) {
+      this(enter, exit, false);
+    }
+
+    TransitionAnims(int enter, int exit, boolean useActivityTransitionOnU) {
+      this.enter = enter;
+      this.exit = exit;
+      this.useActivityTransitionOnU = useActivityTransitionOnU;
+    }
   }
 }

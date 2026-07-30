@@ -57,4 +57,9 @@
         <item>.primary:@sud_system_primary_light</item>
     </string-array>
 
+    <!-- Whether the current glif expressive layout is single pane -->
+    <bool name="sud_glif_expressive_single_pane_layout">true</bool>
+
+    <!-- Whether standard Glif layout templates (non glif expressive, v1 to v4) resolve to a single pane layout -->
+    <bool name="sud_glif_single_pane_layout">true</bool>
 </resources>

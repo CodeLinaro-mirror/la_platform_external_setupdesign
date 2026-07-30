@@ -39,6 +39,8 @@ import android.view.ViewGroup;
 import android.view.ViewStub;
 import android.view.ViewTreeObserver;
 import android.view.WindowInsets;
+import android.view.WindowManager;
+import android.view.WindowMetrics;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -244,6 +246,17 @@ public class GlifLayout extends PartnerCustomizationLayout {
     initAccessibilityButton();
     initialLogging();
     a.recycle();
+  }
+
+  /**
+   * Returns the main scrollable view of the layout. By default, it returns the ScrollView.
+   * Subclasses can override this to return their specific scrollable container (e.g.,
+   * RecyclerView).
+   */
+  @Nullable
+  @Override
+  protected View getScrollableView() {
+    return getScrollView();
   }
 
   private void updateScrollState() {
@@ -931,7 +944,11 @@ public class GlifLayout extends PartnerCustomizationLayout {
       Activity activity = PartnerCustomizationLayout.lookupActivityFromContext(getContext());
       FloatingBackButtonMixin floatingBackButtonMixin = getMixin(FloatingBackButtonMixin.class);
       if (floatingBackButtonMixin != null) {
-        floatingBackButtonMixin.setVisibility(VISIBLE);
+        if (floatingBackButtonMixin.isShowFloatingBackButton()) {
+          floatingBackButtonMixin.setVisibility(VISIBLE);
+        } else {
+          floatingBackButtonMixin.setVisibility(GONE);
+        }
         floatingBackButtonMixin.setOnClickListener(v -> activity.onBackPressed());
       } else {
         LOG.w("FloatingBackButtonMixin button is null");
@@ -1062,25 +1079,54 @@ public class GlifLayout extends PartnerCustomizationLayout {
   }
 
   /**
-   * Returns true only if the CONFIG_IS_REFINED_LAYOUT_ENABLED partner config is true AND
-   * isSinglePaneLayout() is true.
+   * Returns true if a single pane layout should be used for this layout.
+   *
+   * <p>This evaluates whether the current configuration across setup apps is a single pane layout
+   * based on embedded activity settings, Glif expressive enablement, and Force Two Pane
+   * customizations on large screen devices (with window width greater than or equal to 840dp).
    */
-  public boolean isSinglePaneLayoutRequired() {
-    PartnerConfigHelper partnerConfigHelper = PartnerConfigHelper.get(getContext());
-    // TODO: Clean up CONFIG_IS_REFINED_LAYOUT_ENABLED.
-    return partnerConfigHelper.isPartnerConfigAvailable(
-            PartnerConfig.CONFIG_IS_REFINED_LAYOUT_ENABLED)
-        && partnerConfigHelper.getBoolean(
-            getContext(), PartnerConfig.CONFIG_IS_REFINED_LAYOUT_ENABLED, false)
-        && isSinglePaneLayout();
+  public boolean shouldAlignToSinglePaneLayout() {
+    if (isEmbeddedActivityOnePaneEnabled(getContext())) {
+      return true; // force single pane for embedded activity
+    }
+
+    // TODO: b/529942275 -  Check the view id "sud_landscape_content_area" to detect one-pane or
+    // two-pane
+    if (isGlifExpressiveEnabled()) {
+      return getContext().getResources().getBoolean(R.bool.sud_glif_expressive_single_pane_layout);
+    }
+
+    if (isLegacyForceTwoPaneLargeScreen()) {
+      return false;
+    }
+    return getContext().getResources().getBoolean(R.bool.sud_glif_single_pane_layout);
   }
 
   /**
-   * Returns true if findManagedViewById(R.id.sud_landscape_content_area) is null, indicating the
-   * system resolved to a compact template.
+   * Returns true if Force two-pane is enabled and the available screen width is large enough (>=
+   * 840dp) for non-expressive layouts.
    */
-  @VisibleForTesting
-  boolean isSinglePaneLayout() {
-    return findManagedViewById(R.id.sud_landscape_content_area) == null;
+  private boolean isLegacyForceTwoPaneLargeScreen() {
+    return ForceTwoPaneHelper.isForceTwoPaneEnable(getContext()) && isWindowWidthLargerThan840dp();
+  }
+
+  /**
+   * Returns true if the available screen width or actual window width is greater than or equal to
+   * 840dp, indicating a large screen device (e.g., tablet or unfolded foldable).
+   */
+  private boolean isWindowWidthLargerThan840dp() {
+    int screenWidthDp = getContext().getResources().getConfiguration().screenWidthDp;
+    if (screenWidthDp >= 840) {
+      return true;
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+      WindowManager windowManager = getContext().getSystemService(WindowManager.class);
+      if (windowManager != null) {
+        WindowMetrics windowMetrics = windowManager.getCurrentWindowMetrics();
+        int widthInDp = (int) (windowMetrics.getBounds().width() / windowMetrics.getDensity());
+        return widthInDp >= 840;
+      }
+    }
+    return false;
   }
 }

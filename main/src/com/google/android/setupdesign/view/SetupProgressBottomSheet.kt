@@ -102,7 +102,11 @@ class SetupProgressBottomSheet(context: Context, private val viewModel: SetupPro
       // Icon
       val iconTint =
         if (state.progressUiType == ProgressUiType.ERROR_SOLID) {
-          iconView.getColor(android.R.attr.colorError)
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            iconView.getColor(android.R.attr.colorError)
+          } else {
+            iconView.getColor(R.attr.colorError)
+          }
         } else {
           ContextCompat.getColor(iconView.context, R.color.sud_color_primary)
         }

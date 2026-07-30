@@ -338,7 +338,13 @@ class FloatingSetupProgressIndicatorMixin(
           )
       ProgressUiType.ERROR_SOLID -> {
         val color =
-          this.getColor(android.R.attr.colorError)
+          this.getColor(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+              android.R.attr.colorError
+            } else {
+              R.attr.colorError
+            }
+          )
         indicatorColors = intArrayOf(color, color)
       }
       else -> logger.e("Unsupported ProgressUiType: ${uiState.progressUiType}")
@@ -404,7 +410,13 @@ class FloatingSetupProgressIndicatorMixin(
       ProgressUiType.ACTIONABLE_GRADIENT ->
         ContextCompat.getColor(view.context, R.color.sud_color_tertiary)
       ProgressUiType.ERROR_SOLID ->
-        view.getColor(android.R.attr.colorError)
+        view.getColor(
+          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            android.R.attr.colorError
+          } else {
+            R.attr.colorError
+          }
+        )
       else -> 0 // This should never happen. Return 0 (TRANSPARENT Color) to not set any color.
     }
   }

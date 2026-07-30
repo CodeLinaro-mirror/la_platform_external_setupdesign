@@ -19,6 +19,7 @@
 
     <!-- Theme attributes -->
     <attr name="sudLayoutTheme" format="reference" />
+    <attr name="colorError" format="color|reference" />
     <attr name="sudMarginStart" format="dimension|reference" />
     <attr name="sudMarginEnd" format="dimension|reference" />
     <attr name="sudEditTextBackgroundColor" format="color" />
@@ -436,6 +437,11 @@
 
     <declare-styleable name="SudSetupProgressIndicatorMixin">
         <attr name="sudShowSetupProgressIndicator" format="boolean" />
+    </declare-styleable>
+
+    <declare-styleable name="SudFloatingBackButtonMixin">
+        <!-- Whether the floating back button should be shown. Default is true. -->
+        <attr name="sudShowFloatingBackButton" format="boolean" />
     </declare-styleable>
 
     <declare-styleable name="SudGradientCircularProgressIndicator">

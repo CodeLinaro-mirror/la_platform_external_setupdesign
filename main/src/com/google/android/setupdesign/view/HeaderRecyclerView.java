@@ -18,6 +18,7 @@ package com.google.android.setupdesign.view;
 
 import android.content.Context;
 import android.content.res.TypedArray;
+import android.os.Build;
 import androidx.recyclerview.widget.RecyclerView;
 import android.util.AttributeSet;
 import android.view.KeyEvent;
@@ -25,6 +26,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.FrameLayout;
 import com.google.android.setupdesign.DividerItemDecoration;
 import com.google.android.setupdesign.R;
@@ -127,6 +129,22 @@ public class HeaderRecyclerView extends RecyclerView {
       // empty FrameLayout to which the header is attached using #onBindViewHolder method.
       if (viewType == HEADER_VIEW_TYPE) {
         FrameLayout frameLayout = new FrameLayout(parent.getContext());
+        frameLayout.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        frameLayout.setFocusable(false);
+        frameLayout.setAccessibilityDelegate(
+            new View.AccessibilityDelegate() {
+              @Override
+              public void onInitializeAccessibilityNodeInfo(View host, AccessibilityNodeInfo info) {
+                super.onInitializeAccessibilityNodeInfo(host, info);
+                // Explicitly strip list item grouping so TalkBack doesn't lump header content
+                // together
+                info.setCollectionItemInfo(null);
+                info.setFocusable(false);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                  info.setScreenReaderFocusable(false);
+                }
+              }
+            });
         FrameLayout.LayoutParams params =
             new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT);
