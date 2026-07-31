@@ -26,6 +26,6 @@ android_library {
     resource_dirs: [
         "res",
     ],
-    min_sdk_version: "16",
-    sdk_version: "current"
+    min_sdk_version: "24",
+    sdk_version: "current",
 }
