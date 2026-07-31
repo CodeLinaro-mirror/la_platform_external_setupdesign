@@ -332,13 +332,49 @@ public final class HeaderAreaStyler {
               PartnerConfigHelper.get(context)
                   .getDimension(context, PartnerConfig.CONFIG_ICON_MARGIN_TOP);
       if (PartnerConfigHelper.isGlifExpressiveEnabled(context)) {
-        // when glif expressive is enabled, adjust the icon margin top to align with the back button
+        // When glif expressive is enabled, adjust the icon margin top to align with the back
+        // button.
         topMargin += reducedIconHeight / 2;
+        int defaultIconSize =
+            (int)
+                context.getResources().getDimension(R.dimen.sud_glif_icon_max_height_material_you);
+        int iconHeight =
+            (int)
+                PartnerConfigHelper.get(context)
+                    .getDimension(context, PartnerConfig.CONFIG_ICON_SIZE, defaultIconSize);
+        int backButtonHeight = getBackButtonHeight(context);
+        if (backButtonHeight > iconHeight && iconHeight > 0) {
+          topMargin += (backButtonHeight - iconHeight) / 2;
+        }
       } else {
         topMargin += reducedIconHeight;
       }
       mlp.setMargins(mlp.leftMargin, topMargin, mlp.rightMargin, mlp.bottomMargin);
     }
+  }
+
+  private static int getBackButtonHeight(Context context) {
+    int backButtonHeight =
+        (int) context.getResources().getDimension(R.dimen.sud_glif_expressive_back_button_height);
+    if (PartnerConfigHelper.get(context)
+        .isPartnerConfigAvailable(PartnerConfig.CONFIG_BACK_BUTTON_ICON_SIZE)) {
+      int customIconSize =
+          (int)
+              PartnerConfigHelper.get(context)
+                  .getDimension(context, PartnerConfig.CONFIG_BACK_BUTTON_ICON_SIZE);
+      if (customIconSize > 0) {
+        int defaultMinSize =
+            context
+                .getResources()
+                .getDimensionPixelSize(R.dimen.sud_glif_expressive_back_button_min_size);
+        int defaultIconSize =
+            context
+                .getResources()
+                .getDimensionPixelSize(R.dimen.sud_glif_expressive_back_button_icon_size);
+        backButtonHeight = customIconSize + (defaultMinSize - defaultIconSize);
+      }
+    }
+    return backButtonHeight;
   }
 
   /**
@@ -358,8 +394,7 @@ public final class HeaderAreaStyler {
 
     // Calculate the difference of icon height & button height
     ViewGroup.LayoutParams lpButtonContainer = buttonContainer.getLayoutParams();
-    int backButtonHeight =
-        (int) context.getResources().getDimension(R.dimen.sud_glif_expressive_back_button_height);
+    int backButtonHeight = getBackButtonHeight(context);
     int iconHeight = getPartnerConfigDimension(context, PartnerConfig.CONFIG_ICON_SIZE, 0);
     if (iconHeight > backButtonHeight) {
       heightDifference = iconHeight - backButtonHeight;

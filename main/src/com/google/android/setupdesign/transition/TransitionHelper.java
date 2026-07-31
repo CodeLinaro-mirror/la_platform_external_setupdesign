@@ -26,6 +26,7 @@ import android.content.res.TypedArray;
 import android.os.Build;
 import android.os.Build.VERSION_CODES;
 import android.os.Bundle;
+import androidx.fragment.app.FragmentTransaction;
 import android.util.Log;
 import androidx.annotation.IntDef;
 import androidx.annotation.Nullable;
@@ -242,12 +243,50 @@ public class TransitionHelper {
       Activity activity, @TransitionType int transitionId, boolean useClientTransitionSettings) {
     TransitionAnims anims =
         getTransitionAnims(
-            activity, transitionId, useClientTransitionSettings, /* forward= */ true);
+            activity,
+            transitionId,
+            useClientTransitionSettings,
+            /* forward= */ true,
+            /* isFragment= */ false);
     if (anims != null) {
       if (anims.useActivityTransitionOnU) {
         overrideForwardActivityTransition(activity, anims.enter, anims.exit);
       } else {
         activity.overridePendingTransition(anims.enter, anims.exit);
+      }
+    }
+  }
+
+  /** Apply the transition for going forward to a fragment transaction. */
+  public static void applyForwardTransition(FragmentTransaction transaction, Context context) {
+    applyForwardTransition(transaction, context, TRANSITION_SLIDE);
+  }
+
+  /** Apply the transition for going forward to a fragment transaction. */
+  public static void applyForwardTransition(
+      FragmentTransaction transaction, Context context, @TransitionType int transitionId) {
+    applyForwardTransition(
+        transaction, context, transitionId, /* useClientTransitionSettings= */ false);
+  }
+
+  /** Apply the transition for going forward to a fragment transaction. */
+  public static void applyForwardTransition(
+      FragmentTransaction transaction,
+      Context context,
+      @TransitionType int transitionId,
+      boolean useClientTransitionSettings) {
+    TransitionAnims anims =
+        getTransitionAnims(
+            context,
+            transitionId,
+            useClientTransitionSettings,
+            /* forward= */ true,
+            /* isFragment= */ true);
+    if (anims != null) {
+      if (anims.hasPop) {
+        transaction.setCustomAnimations(anims.enter, anims.exit, anims.popEnter, anims.popExit);
+      } else {
+        transaction.setCustomAnimations(anims.enter, anims.exit);
       }
     }
   }
@@ -358,12 +397,50 @@ public class TransitionHelper {
       Activity activity, @TransitionType int transitionId, boolean useClientTransitionSettings) {
     TransitionAnims anims =
         getTransitionAnims(
-            activity, transitionId, useClientTransitionSettings, /* forward= */ false);
+            activity,
+            transitionId,
+            useClientTransitionSettings,
+            /* forward= */ false,
+            /* isFragment= */ false);
     if (anims != null) {
       if (anims.useActivityTransitionOnU) {
         overrideBackwardActivityTransition(activity, anims.enter, anims.exit);
       } else {
         activity.overridePendingTransition(anims.enter, anims.exit);
+      }
+    }
+  }
+
+  /** Apply the transition for going backward to a fragment transaction. */
+  public static void applyBackwardTransition(FragmentTransaction transaction, Context context) {
+    applyBackwardTransition(transaction, context, TRANSITION_SLIDE);
+  }
+
+  /** Apply the transition for going backward to a fragment transaction. */
+  public static void applyBackwardTransition(
+      FragmentTransaction transaction, Context context, @TransitionType int transitionId) {
+    applyBackwardTransition(
+        transaction, context, transitionId, /* useClientTransitionSettings= */ false);
+  }
+
+  /** Apply the transition for going backward to a fragment transaction. */
+  public static void applyBackwardTransition(
+      FragmentTransaction transaction,
+      Context context,
+      @TransitionType int transitionId,
+      boolean useClientTransitionSettings) {
+    TransitionAnims anims =
+        getTransitionAnims(
+            context,
+            transitionId,
+            useClientTransitionSettings,
+            /* forward= */ false,
+            /* isFragment= */ true);
+    if (anims != null) {
+      if (anims.hasPop) {
+        transaction.setCustomAnimations(anims.enter, anims.exit, anims.popEnter, anims.popExit);
+      } else {
+        transaction.setCustomAnimations(anims.enter, anims.exit);
       }
     }
   }
@@ -574,28 +651,32 @@ public class TransitionHelper {
       Context context,
       @TransitionType int transitionId,
       boolean useClientTransitionSettings,
-      boolean forward) {
+      boolean forward,
+      boolean isFragment) {
 
     if (PartnerConfigHelper.shouldApplyModalDialog(context)
         && PartnerConfigHelper.isSuwDisableTransitionsInModalViewActive(context)) {
       return new TransitionAnims(0, 0, /* useActivityTransitionOnU= */ true);
     }
 
+    // On Android U+, if the GLIF theme controls transitions, we return null for activities
+    // to let the framework apply theme-defined transitions natively. Fragments don't
+    // support theme-controlled transitions, so we must return animations to apply programmatically.
     if (BuildCompatUtils.isAtLeastU()
         && !useClientTransitionSettings
         && PartnerConfigHelper.isGlifThemeControlledTransitionApplied(context)
         && transitionId != TRANSITION_FADE_THROUGH) {
-      return null;
+      return isFragment ? getFadeThroughAnims(context, forward, /* isFragment= */ true) : null;
     }
 
     if (BuildCompatUtils.isAtLeastU() && transitionId == TRANSITION_FADE_THROUGH) {
       if (PartnerConfigHelper.isGlifThemeControlledTransitionApplied(context)) {
-        return getFadeThroughAnims(context, forward);
+        return getFadeThroughAnims(context, forward, isFragment);
       } else {
-        return getSlideAnims(forward);
+        return getSlideAnims(forward, isFragment);
       }
     } else if (transitionId == TRANSITION_SLIDE) {
-      return getSlideAnims(forward);
+      return getSlideAnims(forward, isFragment);
     } else if (transitionId == TRANSITION_FADE) {
       return forward
           ? new TransitionAnims(android.R.anim.fade_in, R.anim.sud_stay)
@@ -623,23 +704,55 @@ public class TransitionHelper {
           : new TransitionAnims(
               R.anim.sud_pre_p_activity_close_enter, R.anim.sud_pre_p_activity_close_exit);
     } else if (transitionId == TRANSITION_NONE) {
-      return new TransitionAnims(0, 0);
+      return isFragment ? new TransitionAnims(0, 0, 0, 0) : new TransitionAnims(0, 0);
     }
     return null;
   }
 
-  private static TransitionAnims getFadeThroughAnims(Context context, boolean forward) {
-    return forward
-        ? new TransitionAnims(
-            getEnterTransition(context, true), R.anim.shared_x_axis_activity_open_exit)
-        : new TransitionAnims(
-            getEnterTransition(context, false), R.anim.shared_x_axis_activity_close_exit);
+  private static TransitionAnims getFadeThroughAnims(Context context, boolean forward, boolean isFragment) {
+    if (forward) {
+      if (isFragment) {
+        // Fragments going forward need 4 animations to register pop animations for
+        // subsequent back navigation.
+        return new TransitionAnims(
+            getEnterTransition(context, true),
+            R.anim.shared_x_axis_activity_open_exit,
+            getEnterTransition(context, false),
+            R.anim.shared_x_axis_activity_close_exit);
+      } else {
+        return new TransitionAnims(
+            getEnterTransition(context, true),
+            R.anim.shared_x_axis_activity_open_exit);
+      }
+    } else {
+      // Backward transitions (both activity and fragment) only need 2 animations.
+      return new TransitionAnims(
+          getEnterTransition(context, false),
+          R.anim.shared_x_axis_activity_close_exit);
+    }
   }
 
-  private static TransitionAnims getSlideAnims(boolean forward) {
-    return forward
-        ? new TransitionAnims(R.anim.sud_slide_next_in, R.anim.sud_slide_next_out)
-        : new TransitionAnims(R.anim.sud_slide_back_in, R.anim.sud_slide_back_out);
+  private static TransitionAnims getSlideAnims(boolean forward, boolean isFragment) {
+    if (forward) {
+      if (isFragment) {
+        // Fragments going forward need 4 animations to register pop animations for
+        // subsequent back navigation.
+        return new TransitionAnims(
+            R.anim.sud_slide_next_in,
+            R.anim.sud_slide_next_out,
+            R.anim.sud_slide_back_in,
+            R.anim.sud_slide_back_out);
+      } else {
+        return new TransitionAnims(
+            R.anim.sud_slide_next_in,
+            R.anim.sud_slide_next_out);
+      }
+    } else {
+      // Backward transitions (both activity and fragment) only need 2 animations.
+      return new TransitionAnims(
+          R.anim.sud_slide_back_in,
+          R.anim.sud_slide_back_out);
+    }
   }
 
   private static int getEnterTransition(Context context, boolean forward) {
@@ -657,6 +770,9 @@ public class TransitionHelper {
   private static class TransitionAnims {
     final int enter;
     final int exit;
+    final int popEnter;
+    final int popExit;
+    final boolean hasPop;
     final boolean useActivityTransitionOnU;
 
     TransitionAnims(int enter, int exit) {
@@ -666,7 +782,19 @@ public class TransitionHelper {
     TransitionAnims(int enter, int exit, boolean useActivityTransitionOnU) {
       this.enter = enter;
       this.exit = exit;
+      this.popEnter = 0;
+      this.popExit = 0;
+      this.hasPop = false;
       this.useActivityTransitionOnU = useActivityTransitionOnU;
+    }
+
+    TransitionAnims(int enter, int exit, int popEnter, int popExit) {
+      this.enter = enter;
+      this.exit = exit;
+      this.popEnter = popEnter;
+      this.popExit = popExit;
+      this.hasPop = true;
+      this.useActivityTransitionOnU = false;
     }
   }
 }
