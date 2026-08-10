@@ -18,7 +18,9 @@ package com.google.android.setupdesign.template;
 
 import android.annotation.TargetApi;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
+import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.os.Build.VERSION_CODES;
 import android.os.PersistableBundle;
@@ -151,13 +153,57 @@ public class FloatingBackButtonMixin implements Mixin {
     Context context = templateLayout.getContext();
     PartnerConfigHelper partnerConfigHelper = PartnerConfigHelper.get(context);
 
+    Button backButton = getBackButton();
+    if (!(backButton instanceof MaterialButton materialButton)) {
+      Log.w(TAG, "Back button is not a MaterialButton, skip applying partner customization.");
+      return;
+    }
+
     if (partnerConfigHelper.isPartnerConfigAvailable(PartnerConfig.CONFIG_BACK_BUTTON_ICON)) {
-      Button backButton = getBackButton();
       Drawable icon =
           partnerConfigHelper.getDrawable(context, PartnerConfig.CONFIG_BACK_BUTTON_ICON);
-
-      if (icon != null && backButton instanceof MaterialButton materialButton) {
+      if (icon != null) {
         materialButton.setIcon(icon);
+      }
+    }
+
+    if (partnerConfigHelper.isPartnerConfigAvailable(PartnerConfig.CONFIG_BACK_BUTTON_ICON_SIZE)) {
+      int iconSize =
+          (int)
+              partnerConfigHelper.getDimension(context, PartnerConfig.CONFIG_BACK_BUTTON_ICON_SIZE);
+      if (iconSize > 0) {
+        int defaultIconSize =
+            context
+                .getResources()
+                .getDimensionPixelSize(R.dimen.sud_glif_expressive_back_button_icon_size);
+        materialButton.setIconSize(iconSize);
+        int defaultMinSize =
+            context
+                .getResources()
+                .getDimensionPixelSize(R.dimen.sud_glif_expressive_back_button_min_size);
+        int paddingOverhead = defaultMinSize - defaultIconSize;
+        int newButtonSize = iconSize + paddingOverhead;
+        materialButton.setMinimumWidth(newButtonSize);
+        materialButton.setMinimumHeight(newButtonSize);
+        ViewGroup.LayoutParams layoutParams = materialButton.getLayoutParams();
+        if (layoutParams != null) {
+          layoutParams.width = newButtonSize;
+          layoutParams.height = newButtonSize;
+          materialButton.setLayoutParams(layoutParams);
+        }
+      }
+    }
+
+    boolean applyDynamicColor = PartnerStyleHelper.useDynamicColor(templateLayout);
+    if (!applyDynamicColor
+        && partnerConfigHelper.isPartnerConfigAvailable(
+            PartnerConfig.CONFIG_BACK_BUTTON_BG_COLOR)) {
+      int color = partnerConfigHelper.getColor(context, PartnerConfig.CONFIG_BACK_BUTTON_BG_COLOR);
+      if (Color.alpha(color) != 0) {
+        if (Color.alpha(color) != 255) {
+          color = Color.rgb(Color.red(color), Color.green(color), Color.blue(color));
+        }
+        materialButton.setBackgroundTintList(ColorStateList.valueOf(color));
       }
     }
   }
