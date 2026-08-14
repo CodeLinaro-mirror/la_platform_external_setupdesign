@@ -59,8 +59,19 @@ public class BottomScrollView extends ScrollView {
     super(context, attrs, defStyle);
   }
 
+  /**
+   * Sets the listener to be notified when the scroll state changes.
+   *
+   * <p>If the view is already laid out, {@code checkScrollRunnable} is posted so that the callback
+   * methods will be invoked in the next run loop, ensuring the listener receives the initial scroll
+   * state even if it is registered after the layout pass has completed.
+   */
   public void setBottomScrollListener(BottomScrollListener l) {
     listener = l;
+    requiringScroll = false;
+    if (listener != null && isLaidOut()) {
+      post(checkScrollRunnable);
+    }
   }
 
   @VisibleForTesting
